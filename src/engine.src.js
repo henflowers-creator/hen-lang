@@ -152,7 +152,8 @@
   /* כותרות השלבים בדף המוצר (פס ירוק צר – 156px): גרסה קצרה */
   var TOPIC = {
     '\u05D1\u05D7\u05E8 \u05D2\u05D5\u05D3\u05DC': ['Size', '\u0420\u0430\u0437\u043C\u0435\u0440', 'Taille'],
-    '\u05D1\u05D7\u05E8 \u05EA\u05D5\u05E1\u05E4\u05D5\u05EA': ['Add-ons', '\u0414\u043E\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F', 'Extras']
+    '\u05D1\u05D7\u05E8 \u05EA\u05D5\u05E1\u05E4\u05D5\u05EA': ['Add-ons', '\u0414\u043E\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F', 'Extras'],
+    '\u05EA\u05D0\u05E8\u05D9\u05DA \u05DE\u05E9\u05DC\u05D5\u05D7': ['Date', '\u0414\u0430\u0442\u0430', 'Date']
   };
   var SHORT = [['a.float_icon', '\u041F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0435 \u043D\u0430\u0431\u043E\u0440\u044B', '\u041D\u0430\u0431\u043E\u0440\u044B'], ['.fixed_buy_now', 'Ajouter au panier', 'Au panier']];
   var BDOK = /^(BR|B|STRONG|I|EM|SMALL|SUP|SUB|U|SPAN)$/;
@@ -166,7 +167,7 @@
     list.forEach(function (t) {
       if ((t.__hen === t.nodeValue && t.__henE === EP) || !HE.test(t.nodeValue)) return;
       var nk = norm(t.nodeValue), pa = t.parentNode;
-      var r = (NAV[nk] && pa.closest && pa.closest(NAVSEL)) ? NAV[nk][LI] : (TOPIC[nk] && pa.closest && pa.closest('.upgrade_topic_title')) ? TOPIC[nk][LI] : trMulti(t.nodeValue);
+      var r = (NAV[nk] && pa.closest && pa.closest(NAVSEL)) ? NAV[nk][LI] : (TOPIC[nk] && pa.closest && pa.closest('.upgrade_topic_title,.friend_item_option_carousel h3')) ? TOPIC[nk][LI] : trMulti(t.nodeValue);
       if (r && pa.closest) for (var si = 0; si < SHORT.length; si++) if (SHORT[si][1] === r && pa.closest(SHORT[si][0])) { r = SHORT[si][2]; break; }
       if (r) { t.nodeValue = t.nodeValue.match(/^\s*/)[0] + r.replace(/^\s+/, '') + t.nodeValue.match(/\s*$/)[0]; bd(pa); }
       else if (REC && nk.length > 1) { var inb = false; for (var an2 = pa; an2; an2 = an2.parentElement) if (an2.__henRB) { inb = true; break; } if (!inb) REC.m[nk] = 1; }
@@ -238,7 +239,17 @@
       'html[data-hen-lang] .upgrade_topic_title{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:15px!important}' +
       'html[data-hen-lang] .fixed_buy_now a.commit_to_real{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       'html[data-hen-lang] td.title{overflow:visible!important}html[data-hen-lang] td.title a{line-height:1.3!important}' +
-      'html[data-hen-lang] [data-hen-bd]{unicode-bidi:plaintext}';
+      'html[data-hen-lang] [data-hen-bd]{unicode-bidi:plaintext}' +
+      /* קופה: רווח בין כותרת השלב לכותרת המשנה; כפתור ההרשמה לניוזלטר ברוחב הטקסט */
+      'html[data-hen-lang] .hen-hh{margin-left:8px!important}html[data-hen-lang] .newsletter_btn{width:auto!important;min-width:49px;padding:0 10px!important;white-space:nowrap}' +
+      /* טקסטים ארוכים (תיאור קטגוריה, דפי תוכן) – משמאל לימין עם שוליים */
+      'html[data-hen-lang] .category_desc,html.hen-ltrc #page_show_content{direction:ltr;text-align:left;padding-left:16px;padding-right:16px}' +
+      /* סינון בצד: שם ומספר בשורה אחת, משמאל לימין */
+      'html[data-hen-lang] .group_values .line{direction:ltr;text-align:left}html[data-hen-lang] .group_values .line>span.float_right{float:none!important;display:inline}' +
+      /* מחיר בריבועי הגודל: יחידה אחת משמאל לימין (200 ₪) */
+      'html[data-hen-lang] .title_price .price_input{unicode-bidi:isolate;direction:ltr}' +
+      /* שמות תוספות בקרוסלה: 2 שורות בדיוק, עם … במקום גלישה */
+      'html[data-hen-lang] .owl-item em.item a > b{font-size:12.5px!important;line-height:17px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
     document.head.appendChild(css);
     var m = document.createElement('div'); m.id = 'hen-menu'; m.className = 'hen-notr';
     Object.keys(NAMES).forEach(function (l) { var a = document.createElement('a'); a.textContent = NAMES[l]; a.setAttribute('lang', l); a.href = '#'; if (l === lang) a.className = 'on'; a.addEventListener('click', function (e) { e.preventDefault(); setLang(l); }); m.appendChild(a); });
@@ -250,12 +261,14 @@
     lb.textContent = '\uD83C\uDF10 ' + NAMES[lang] + ' \u25BE';
     lb.addEventListener('click', function (e) { e.stopPropagation(); openAt(lb); });
     var tries = 0;
+    /* הכפתור יושב בתוך הפס העליון עצמו (#bg_header) – זז יחד איתו בגלילה ולא דוחף אף אלמנט */
     var pos = function () {
-      var w = document.querySelector('.wrap_left_elements');
-      if (!w) { lb.style.display = 'none'; return false; }
-      if (!lb.isConnected) document.body.appendChild(lb);
-      var r = w.getBoundingClientRect(); lb.style.removeProperty('display');
-      lb.style.left = (r.right + 10 + scrollX) + 'px'; lb.style.top = (r.top + 3 + scrollY) + 'px'; return true;
+      var w = document.querySelector('.wrap_left_elements'), hb0 = document.getElementById('bg_header');
+      if (!w || !hb0) { lb.style.display = 'none'; return false; }
+      if (getComputedStyle(hb0).position === 'static') hb0.style.position = 'relative';
+      if (lb.parentNode !== hb0) hb0.appendChild(lb);
+      var r = w.getBoundingClientRect(), h = hb0.getBoundingClientRect(); lb.style.removeProperty('display');
+      lb.style.left = (r.right - h.left + 10) + 'px'; lb.style.top = (r.top - h.top + 3) + 'px'; return true;
     };
     (function wait() { pos(); if (++tries < 40) setTimeout(wait, 250); })(); // עד 10 שניות – הפס העליון נבנה מאוחר בחלק מהדפים
     window.addEventListener('resize', pos); window.addEventListener('load', pos);
@@ -292,6 +305,7 @@
     if (lang === 'he' || !D) return;
     document.documentElement.setAttribute('data-hen-lang', lang);
     document.documentElement.setAttribute('lang', lang);
+    if (CFG.k !== 'p20162') document.documentElement.classList.add('hen-ltrc'); /* מילון שמות הפרחים נשאר בעברית ובכיוון המקורי */
     try { walk(document.body); var tt = tr(document.title); if (tt) document.title = tt; cityHelper(); } catch (e) { }
     window.__henT.done = ms();
     var busy = false, pend = [];
