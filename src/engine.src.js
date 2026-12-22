@@ -51,13 +51,22 @@
     if (n.__hea && '#text' in n.__hea) { c.textContent = n.__hea['#text']; return c; }
     for (var ch = n.firstChild; ch; ch = ch.nextSibling) c.appendChild(origClone(ch)); return c;
   }
+  /* text-indent מימין במקור (מקום לאייקון/תמונה) מתהפך לשמאל כשהטקסט משמאל לימין – מעבירים אותו לריווח מימין (הפיך) */
+  function fixIndent(el) {
+    try {
+      var s = getComputedStyle(el); if (s.direction !== 'rtl' || s.display === 'inline') return;
+      var v = parseFloat(s.textIndent); if (!(v > 0)) return;
+      keepAttr(el, 'style', el.getAttribute('style') || '');
+      el.style.setProperty('padding-right', (parseFloat(s.paddingRight) || 0) + v + 'px', 'important'); el.style.setProperty('text-indent', '0', 'important');
+    } catch (e) { }
+  }
   function keepBlock(el) { if (!el.__heb) { el.__heb = Array.prototype.map.call(el.childNodes, origClone); REG.push(el); } }
   function restoreAll() {
     for (var i = REG.length - 1; i >= 0; i--) {
       var n = REG[i];
       if (n.nodeType === 3) { if (n.__heo !== undefined) { n.nodeValue = n.__heo; delete n.__heo; } continue; }
       if (n.__heb) { while (n.firstChild) n.removeChild(n.firstChild); n.__heb.forEach(function (c) { n.appendChild(c); }); delete n.__heb; }
-      if (n.__hea) { for (var a in n.__hea) { if (a === '#text') n.textContent = n.__hea[a]; else if (a === '#value') n.value = n.__hea[a]; else n.setAttribute(a, n.__hea[a]); } delete n.__hea; }
+      if (n.__hea) { for (var a in n.__hea) { if (a === '#text') n.textContent = n.__hea[a]; else if (a === '#value') n.value = n.__hea[a]; else if (a === 'style' && !n.__hea[a]) n.removeAttribute('style'); else n.setAttribute(a, n.__hea[a]); } delete n.__hea; }
       delete n.__henDone; n.__hen = 0; n.__henB = 0;
     }
     REG = [];
@@ -69,7 +78,7 @@
   function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function addExact(o) { var n = 0; if (o && o.exact) for (var k in o.exact) { if (o.exact[k] && D.exact[k] !== o.exact[k]) { D.exact[k] = o.exact[k]; n++; } } return n; }
-  var XTRA = {"\u05dc\u05db\u05dc \u05e9\u05d0\u05dc\u05d4,": ["Any questions?", "\u0415\u0441\u0442\u044c \u0432\u043e\u043f\u0440\u043e\u0441\u044b?", "Des questions ?"], "\u05de\u05d7\u05d9\u05e8:": ["Price:", "\u0426\u0435\u043d\u0430:", "Prix :"], "\u05de\u05d7\u05d9\u05e8 \u05dc\u05d9\u05d7\u05f3": ["Unit price", "\u0426\u0435\u043d\u0430 \u0437\u0430 \u0448\u0442.", "Prix unitaire"], "\u05d4\u05d8\u05d1\u05d5\u05ea \u05dc\u05e9\u05d3\u05e8\u05d5\u05d2 \u05d7\u05d1\u05d9\u05dc\u05d4": ["Package upgrade", "\u0423\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u0435 \u043f\u0430\u043a\u0435\u0442\u0430", "Option du pack"], "\u05d4\u05d8\u05d1\u05d5\u05ea \u05dc\u05e9\u05d3\u05e8\u05d5\u05d2 \u05d7\u05d1\u05d9\u05dc\u05d4:": ["Package upgrade:", "\u0423\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u0435 \u043f\u0430\u043a\u0435\u0442\u0430:", "Option du pack :"], "\u05d4\u05d8\u05d1\u05d5\u05ea \u05dc\u05e9\u05d3\u05e8\u05d5\u05d2 \u05d7\u05d1\u05d9\u05dc\u05d4: \u05de\u05e9\u05dc\u05d5\u05d7 \u05d7\u05d9\u05e0\u05dd": ["Package upgrade: free delivery", "\u0423\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u0435 \u043f\u0430\u043a\u0435\u0442\u0430: \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u0430\u044f \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0430", "Option du pack : livraison offerte"], "\u05d4\u05de\u05e9\u05da \u05dc\u05d4\u05d6\u05de\u05e0\u05d4": ["Continue to checkout", "\u041e\u0444\u043e\u0440\u043c\u0438\u0442\u044c \u0437\u0430\u043a\u0430\u0437", "Passer la commande"], "\u05de\u05de\u05e9\u05d9\u05db\u05d9\u05dd \u05dc\u05d4\u05d5\u05e1\u05d9\u05e3 \u05de\u05d5\u05e6\u05e8\u05d9\u05dd": ["Continue shopping", "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043f\u043e\u043a\u0443\u043f\u043a\u0438", "Continuer mes achats"], "\u05ea\u05d0\u05e8\u05d9\u05da \u05de\u05e9\u05dc\u05d5\u05d7": ["Delivery date", "\u0414\u0430\u0442\u0430 \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0438", "Date de livraison"], "\u05ea\u05d5\u05e1\u05e4\u05d5\u05ea \u05d5\u05e9\u05d3\u05e8\u05d5\u05d2\u05d9\u05dd": ["Add-ons & upgrades", "\u0414\u043e\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u044f \u0438 \u0443\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u044f", "Suppl\u00e9ments et options"], "\u05d1\u05d7\u05e8 \u05ea\u05d5\u05e1\u05e4\u05d5\u05ea": ["Choose add-ons", "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u043e\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u044f", "Choisissez des suppl\u00e9ments"], "\u05e7\u05e8\u05d0 \u05e2\u05d5\u05d3...": ["Read more...", "\u0427\u0438\u0442\u0430\u0442\u044c \u0434\u0430\u043b\u0435\u0435...", "Lire la suite..."], "\u05d7\u05d5\u05d5\u05ea \u05d3\u05e2\u05ea": ["Reviews", "\u041e\u0442\u0437\u044b\u0432\u044b", "Avis"], "\u05de\u05d9\u05d3\u05e2 \u05e0\u05d5\u05e1\u05e3": ["More info", "\u041f\u043e\u0434\u0440\u043e\u0431\u043d\u0435\u0435", "Plus d'infos"], "\u05de\u05e9\u05dc\u05d5\u05d7 \u05d7\u05d9\u05e0\u05dd \u05d1\u05db\u05dc \u05d4\u05d6\u05de\u05e0\u05d4 \u05d1\u05d0\u05ea\u05e8!": ["Free delivery on every online order!", "\u0411\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u0430\u044f \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u043f\u0440\u0438 \u043b\u044e\u0431\u043e\u043c \u0437\u0430\u043a\u0430\u0437\u0435 \u043d\u0430 \u0441\u0430\u0439\u0442\u0435!", "Livraison offerte pour toute commande en ligne !"], "\u05de\u05ea\u05d0\u05e8\u05d9\u05da:": ["From date:", "\u0421 \u0434\u0430\u0442\u044b:", "\u00c0 partir du :"], "\u05ea\u05e9\u05d5\u05d1\u05d4": ["Answer", "\u041e\u0442\u0432\u0435\u0442", "R\u00e9ponse"], "\u05de\u05d0\u05ea \u05de\u05e0\u05d4\u05dc \u05d4\u05d0\u05ea\u05e8": ["by the site manager", "\u043e\u0442 \u0430\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0442\u043e\u0440\u0430 \u0441\u0430\u0439\u0442\u0430", "par l'administrateur du site"]};
+  var XTRA = {"\u05dc\u05db\u05dc \u05e9\u05d0\u05dc\u05d4,": ["Any questions?", "\u0415\u0441\u0442\u044c \u0432\u043e\u043f\u0440\u043e\u0441\u044b?", "Des questions ?"], "\u05de\u05d7\u05d9\u05e8:": ["Price:", "\u0426\u0435\u043d\u0430:", "Prix :"], "\u05de\u05d7\u05d9\u05e8 \u05dc\u05d9\u05d7\u05f3": ["Unit price", "\u0426\u0435\u043d\u0430 \u0437\u0430 \u0448\u0442.", "Prix unitaire"], "\u05d4\u05d8\u05d1\u05d5\u05ea \u05dc\u05e9\u05d3\u05e8\u05d5\u05d2 \u05d7\u05d1\u05d9\u05dc\u05d4": ["Package upgrade", "\u0423\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u0435 \u043f\u0430\u043a\u0435\u0442\u0430", "Option du pack"], "\u05d4\u05d8\u05d1\u05d5\u05ea \u05dc\u05e9\u05d3\u05e8\u05d5\u05d2 \u05d7\u05d1\u05d9\u05dc\u05d4:": ["Package upgrade:", "\u0423\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u0435 \u043f\u0430\u043a\u0435\u0442\u0430:", "Option du pack :"], "\u05d4\u05d8\u05d1\u05d5\u05ea \u05dc\u05e9\u05d3\u05e8\u05d5\u05d2 \u05d7\u05d1\u05d9\u05dc\u05d4: \u05de\u05e9\u05dc\u05d5\u05d7 \u05d7\u05d9\u05e0\u05dd": ["Package upgrade: free delivery", "\u0423\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u0435 \u043f\u0430\u043a\u0435\u0442\u0430: \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u0430\u044f \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0430", "Option du pack : livraison offerte"], "\u05d4\u05de\u05e9\u05da \u05dc\u05d4\u05d6\u05de\u05e0\u05d4": ["Continue to checkout", "\u041e\u0444\u043e\u0440\u043c\u0438\u0442\u044c \u0437\u0430\u043a\u0430\u0437", "Passer la commande"], "\u05de\u05de\u05e9\u05d9\u05db\u05d9\u05dd \u05dc\u05d1\u05d9\u05e6\u05d5\u05e2 \u05d4\u05d6\u05de\u05e0\u05d4": ["Continue to checkout", "\u041e\u0444\u043e\u0440\u043c\u0438\u0442\u044c \u0437\u0430\u043a\u0430\u0437", "Passer la commande"], "\u05de\u05de\u05e9\u05d9\u05db\u05d9\u05dd \u05dc\u05d4\u05d5\u05e1\u05d9\u05e3 \u05de\u05d5\u05e6\u05e8\u05d9\u05dd": ["Continue shopping", "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043f\u043e\u043a\u0443\u043f\u043a\u0438", "Continuer mes achats"], "\u05ea\u05d0\u05e8\u05d9\u05da \u05de\u05e9\u05dc\u05d5\u05d7": ["Delivery date", "\u0414\u0430\u0442\u0430 \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0438", "Date de livraison"], "\u05ea\u05d5\u05e1\u05e4\u05d5\u05ea \u05d5\u05e9\u05d3\u05e8\u05d5\u05d2\u05d9\u05dd": ["Add-ons & upgrades", "\u0414\u043e\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u044f \u0438 \u0443\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u044f", "Suppl\u00e9ments et options"], "\u05d1\u05d7\u05e8 \u05ea\u05d5\u05e1\u05e4\u05d5\u05ea": ["Choose add-ons", "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u043e\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u044f", "Choisissez des suppl\u00e9ments"], "\u05e7\u05e8\u05d0 \u05e2\u05d5\u05d3...": ["Read more...", "\u0427\u0438\u0442\u0430\u0442\u044c \u0434\u0430\u043b\u0435\u0435...", "Lire la suite..."], "\u05d7\u05d5\u05d5\u05ea \u05d3\u05e2\u05ea": ["Reviews", "\u041e\u0442\u0437\u044b\u0432\u044b", "Avis"], "\u05de\u05d9\u05d3\u05e2 \u05e0\u05d5\u05e1\u05e3": ["More info", "\u041f\u043e\u0434\u0440\u043e\u0431\u043d\u0435\u0435", "Plus d'infos"], "\u05de\u05e9\u05dc\u05d5\u05d7 \u05d7\u05d9\u05e0\u05dd \u05d1\u05db\u05dc \u05d4\u05d6\u05de\u05e0\u05d4 \u05d1\u05d0\u05ea\u05e8!": ["Free delivery on every online order!", "\u0411\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u0430\u044f \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u043f\u0440\u0438 \u043b\u044e\u0431\u043e\u043c \u0437\u0430\u043a\u0430\u0437\u0435 \u043d\u0430 \u0441\u0430\u0439\u0442\u0435!", "Livraison offerte pour toute commande en ligne !"], "\u05de\u05ea\u05d0\u05e8\u05d9\u05da:": ["From date:", "\u0421 \u0434\u0430\u0442\u044b:", "\u00c0 partir du :"], "\u05ea\u05e9\u05d5\u05d1\u05d4": ["Answer", "\u041e\u0442\u0432\u0435\u0442", "R\u00e9ponse"], "\u05de\u05d0\u05ea \u05de\u05e0\u05d4\u05dc \u05d4\u05d0\u05ea\u05e8": ["by the site manager", "\u043e\u0442 \u0430\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0442\u043e\u0440\u0430 \u0441\u0430\u0439\u0442\u0430", "par l'administrateur du site"]};
   var XRUL = [["^\u05d4\u05d6\u05de\u05e0\u05d5\u05ea \u05dc\u05d0\u05e1\u05e4\u05e7\u05d4 \u05de\u05d4\u05d9\u05d5\u05dd \u05dc\u05d4\u05d9\u05d5\u05dd \u05e2\u05d3 \u05d4\u05e9\u05e2\u05d4 (\\d{1,2}:\\d{2})$", null, "Same-day delivery for orders placed by $1", "\u0414\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u0432 \u0434\u0435\u043d\u044c \u0437\u0430\u043a\u0430\u0437\u0430 \u2014 \u043f\u0440\u0438 \u0437\u0430\u043a\u0430\u0437\u0435 \u0434\u043e $1", "Livraison le jour m\u00eame pour toute commande pass\u00e9e avant $1"], ["^\u05d0\u05d7\u05e8\u05d9 (\\d{1,2}:\\d{2}) \u2013 \u05e0\u05e1\u05e4\u05e7 \u05d0\u05ea \u05d4\u05d6\u05de\u05e0\u05ea\u05db\u05dd \u05de\u05d7\u05e8 \u05d0\u05d5 \u05d1\u05db\u05dc \u05ea\u05d0\u05e8\u05d9\u05da \u05e9\u05ea\u05d1\u05d7\u05e8\u05d5$", null, "After $1 \u2013 we'll deliver your order tomorrow or on any date you choose", "\u041f\u043e\u0441\u043b\u0435 $1 \u2014 \u0434\u043e\u0441\u0442\u0430\u0432\u0438\u043c \u0432\u0430\u0448 \u0437\u0430\u043a\u0430\u0437 \u0437\u0430\u0432\u0442\u0440\u0430 \u0438\u043b\u0438 \u0432 \u043b\u044e\u0431\u043e\u0439 \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u044b\u0439 \u0432\u0430\u043c\u0438 \u0434\u0435\u043d\u044c", "Apr\u00e8s $1 \u2013 nous livrerons votre commande demain ou \u00e0 la date de votre choix"], ["^\u05de\u05e9\u05dc\u05d5\u05d7 \u05d7\u05d9\u05e0\u05dd \u05d1\u05e7\u05e0\u05d9\u05d4 \u05de\u05e2\u05dc \u20aa(\\d+) ?:$", null, "Free delivery on orders over \u20aa$1:", "\u0411\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u0430\u044f \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u043f\u0440\u0438 \u0437\u0430\u043a\u0430\u0437\u0435 \u043e\u0442 \u20aa$1:", "Livraison offerte d\u00e8s \u20aa$1 d'achat :"], ["^(\\d) \u05db\u05d5\u05db\u05d1\u05d9\u05dd$", null, "$1 stars", "\u0417\u0432\u0451\u0437\u0434: $1", "$1 \u00e9toiles"], ["^(\\d+) \u05e9\u05d0\u05dc\u05d5\u05ea$", null, "$1 questions", "\u0412\u043e\u043f\u0440\u043e\u0441\u043e\u0432: $1", "$1 questions"], ["^\u05de\u05d0\u05ea (.+)$", null, "by $1", "\u043e\u0442 $1", "par $1"]];
   function prep() {
     var k0; for (k0 in XTRA) if (!D.exact[k0]) D.exact[k0] = XTRA[k0][LI];
@@ -143,7 +152,7 @@
         if (m) marks.push([0, m[1], f]);
       }
     }
-    el.setAttribute('data-hen-bd', '1');
+    el.setAttribute('data-hen-bd', '1'); fixIndent(el);
     /* "\n" בתרגום = ירידת שורה (<br>) כמו במקור */
     function txt(fr, t) { t.split('\n').forEach(function (p, i) { if (i) fr.appendChild(document.createElement('br')); if (p) fr.appendChild(document.createTextNode(p)); }); }
     marks.sort(function (x, y) { return x[0] - y[0]; });
@@ -181,7 +190,7 @@
   var SHORT = [['a.float_icon', '\u041F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0435 \u043D\u0430\u0431\u043E\u0440\u044B', '\u041D\u0430\u0431\u043E\u0440\u044B'], ['.fixed_buy_now', 'Ajouter au panier', 'Au panier']];
   var BDOK = /^(BR|B|STRONG|I|EM|SMALL|SUP|SUB|U|SPAN)$/;
   function bd(p) {
-    if (!p || p.nodeType !== 1 || p.closest('#hen-menu')) return; for (var i = 0; i < p.children.length; i++) if (!BDOK.test(p.children[i].nodeName)) return; p.setAttribute('data-hen-bd', '1');
+    if (!p || p.nodeType !== 1 || p.closest('#hen-menu')) return; for (var i = 0; i < p.children.length; i++) if (!BDOK.test(p.children[i].nodeName)) return; p.setAttribute('data-hen-bd', '1'); fixIndent(p);
     /* כותרת/פסקה שכל התוכן שלה הוא הטקסט המתורגם (למשל <h2><strong>…</strong></h2>) – גם היא מיושרת לפי השפה */
     var q = p.parentElement; if (q && /^(H[1-6]|P|LI|TD|DT|DD)$/.test(q.nodeName) && q.closest('[id^="category_bottomDesc_"],.category_desc,#page_show_content') && norm(q.textContent) === norm(p.textContent)) q.setAttribute('data-hen-bd', '1');
   }
@@ -275,13 +284,39 @@
       .catch(function () { lang = 'he'; LI = undefined; ls('hen_lang', 'he'); uiState(); PAUSE = false; })
       .then(function () { html.classList.remove('hen-busy'); });
   }
+  /* מצב בדיקה לנייד בלבד (?hendiag=1): כפתור שמעתיק תיאור מבנה הדף – כדי לראות את גרסת הנייד של קונימבו */
+  function diag() {
+    var bt = document.createElement('button'); bt.className = 'hen-notr'; bt.textContent = '\uD83D\uDCCB \u05D4\u05E2\u05EA\u05E7 \u05E0\u05EA\u05D5\u05E0\u05D9 \u05D1\u05D3\u05D9\u05E7\u05D4';
+    bt.style.cssText = 'position:fixed;z-index:2147483646;bottom:90px;left:50%;transform:translateX(-50%);background:#E6007E;color:#fff;border:0;border-radius:20px;padding:10px 16px;font:600 15px Arial;direction:rtl';
+    function ds(e) { if (!e || e.nodeType !== 1) return String(e); var r = e.getBoundingClientRect(); return e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : '') + '[' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ']'; }
+    function st(e) { var s = getComputedStyle(e); return ['display', 'position', 'zIndex', 'direction', 'textAlign', 'textIndent', 'paddingLeft', 'paddingRight', 'marginLeft', 'marginRight', 'left', 'right', 'top', 'float', 'width', 'unicodeBidi', 'overflowX', 'whiteSpace'].map(function (k) { return k + ':' + s[k]; }).join(';'); }
+    function chain(e, n) { var a = []; for (var i = 0; e && e !== document.body && i < (n || 6); i++, e = e.parentElement) a.push(ds(e)); return a.join(' < '); }
+    function oh(e, n) { return e ? e.outerHTML.replace(/(src|srcset|href|data-[a-z-]+)="[^"]*"/g, '$1=""').replace(/\s+/g, ' ').slice(0, n || 1500) : null; }
+    bt.addEventListener('click', function (ev) {
+      ev.stopPropagation(); var o = { v: CFG.v || '', w: innerWidth, sw: document.documentElement.scrollWidth, lang: lang, url: location.pathname, sy: scrollY };
+      o.top = []; [6, 20, 40].forEach(function (y) { [10, 40, 80, 130, 200, 280, 360].forEach(function (x) { var e = document.elementFromPoint(x, y); o.top.push(x + ',' + y + ' ' + ds(e) + ' z' + (e ? getComputedStyle(e).zIndex : '')); }); });
+      o.wide = []; Array.prototype.forEach.call(document.querySelectorAll('body *'), function (e) { var r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 2 && o.wide.length < 25) { var p = e.parentElement, pr = p && p.getBoundingClientRect(); if (!pr || pr.right <= innerWidth + 2) o.wide.push(chain(e, 3) + ' {' + st(e) + '}'); } });
+      o.he = []; var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode()) && o.he.length < 40) { if (!HE.test(t.nodeValue) || !t.parentElement || t.parentElement.closest('script,style,#hen-chat,#item_reviews_content,#item_qa_content,[class*="elfsight"],[class*="eapps-"]')) continue; var pe = t.parentElement, rr = pe.getBoundingClientRect(); if (!rr.width) continue; o.he.push(norm(t.nodeValue).slice(0, 60) + ' @ ' + chain(pe, 3)); }
+      o.menu = []; Array.prototype.forEach.call(document.querySelectorAll('li'), function (li) { if (o.menu.length < 2 && li.querySelector('img') && li.querySelector('[data-hen-bd]') && li.getBoundingClientRect().width) { var x = { html: oh(li, 1200), li: st(li) }; Array.prototype.forEach.call(li.querySelectorAll('a,img,span,div'), function (e, i) { if (i < 6) x[i + ':' + ds(e)] = st(e); }); o.menu.push(x); } });
+      var bc = document.getElementById('bread_crumbs'); if (bc) o.bread = { el: chain(bc, 4), st: st(bc), above: ds(document.elementFromPoint(innerWidth / 2, bc.getBoundingClientRect().top + 3)) };
+      o.cart = []; Array.prototype.forEach.call(document.querySelectorAll('a,button,input,div,span'), function (e) { var tx = e.tagName === 'INPUT' ? e.value : e.textContent; if (o.cart.length < 6 && /\u05DE\u05DE\u05E9\u05D9\u05DB\u05D9\u05DD|Continue|Passer|Continuer|\u041F\u0440\u043E\u0434\u043E\u043B\u0436|\u041E\u0444\u043E\u0440\u043C/.test(tx || '') && !e.querySelector('a,button,input,div') && e.getBoundingClientRect().width) o.cart.push(oh(e, 400) + ' @ ' + chain(e, 4)); });
+      o.ask = []; Array.prototype.forEach.call(document.querySelectorAll('span,div,p,a'), function (e) { if (o.ask.length < 3 && /\u05DC\u05DB\u05DC \u05E9\u05D0\u05DC\u05D4/.test(e.textContent) && !e.querySelector('div,p') && e.getBoundingClientRect().width) o.ask.push(oh(e.parentElement, 700) + ' @ ' + chain(e, 5)); });
+      var gl = document.getElementById('hen-globe'); if (gl) o.globe = chain(gl, 3) + ' {' + st(gl) + '}';
+      var txt = JSON.stringify(o);
+      var ta = document.createElement('textarea'); ta.value = txt; ta.className = 'hen-notr'; ta.style.cssText = 'position:fixed;z-index:2147483647;left:5%;top:10%;width:90%;height:60%;font:11px monospace;direction:ltr';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = function () { bt.textContent = '\u2705 \u05D4\u05D5\u05E2\u05EA\u05E7 \u2013 \u05D4\u05D3\u05D1\u05D9\u05E7\u05D5 \u05D1\u05E6\u05F3\u05D0\u05D8'; setTimeout(function () { ta.remove(); }, 1500); };
+      try { if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, function () { document.execCommand('copy'); ok(); }); else { document.execCommand('copy'); ok(); } } catch (e) { }
+    });
+    document.body.appendChild(bt);
+  }
   function ui() {
     if (UIDONE) return; UIDONE = true;
     var css = document.createElement('style');
     css.textContent =
       '#hen-lbtn{position:absolute;z-index:9000;top:3px;height:23px;padding:0 10px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:transparent;color:#fff;font:600 12px/21px Arial,sans-serif;direction:ltr;cursor:pointer;white-space:nowrap}' +
       '#hen-lbtn:hover{background:rgba(255,255,255,.15)}' +
-      '#hen-globe{display:none;position:absolute;z-index:2147483000;top:1px;left:4px;width:28px;height:28px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:transparent;font-size:14px;line-height:22px;padding:0;margin:0;cursor:pointer}#hen-globe.hen-fx{position:fixed;z-index:9990}' +
+      '#hen-globe{display:none;position:absolute;z-index:3;top:1px;left:6px;right:auto;width:28px;height:28px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:transparent;font-size:14px;line-height:22px;padding:0;margin:0;cursor:pointer}#hen-globe.hen-fx{position:absolute;z-index:3}' +
       '#hen-menu{position:fixed;z-index:2147483001;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:6px;display:none;flex-direction:column;min-width:150px}' +
       '#hen-menu a{padding:11px 14px;font:15px Arial,sans-serif;color:#222!important;text-decoration:none;direction:ltr;text-align:left;cursor:pointer;border-radius:6px}#hen-menu a:hover{background:#f6f6f6}#hen-menu a.on{font-weight:700;color:#E6007E!important}' +
       '@media(max-width:767px){#hen-globe{display:block}#hen-lbtn{display:none}}' +
@@ -306,6 +341,7 @@
       'html[data-hen-lang] .title_price .price_input{unicode-bidi:isolate;direction:ltr;padding-left:4px}' +
       'html[data-hen-lang] .friend_item_option_carousel h3{font-size:15px!important;white-space:nowrap;text-indent:0!important;padding-right:49px!important}' + /* מקום לתג המספר בצד ימין, כמו ה-text-indent במקור */
       /* שמות תוספות בקרוסלה: 2 שורות בדיוק, עם … במקום גלישה */
+      'html[data-hen-lang] .eapps-widget-toolbar{max-width:100%!important;overflow:hidden!important}' +
       'html[data-hen-lang] .owl-item em.item a > b{font-size:12.5px!important;line-height:17px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
     document.head.appendChild(css);
     var m = document.createElement('div'); m.id = 'hen-menu'; m.className = 'hen-notr'; MENU = m;
@@ -335,23 +371,11 @@
     g.addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); openAt(g); });
     var hb = document.getElementById('bg_header');
     if (hb && getComputedStyle(hb).position !== 'static') hb.appendChild(g); else { g.className += ' hen-fx'; document.body.appendChild(g); }
-    /* אם הפינה תפוסה (קישור/כפתור) – עוברים לפינה הימנית */
-    /* מקום פנוי לגלובוס בפס העליון בנייד: בודקים 3 נקודות (שמאל/מרכז/ימין) שאין שם קישור/כפתור */
-    function free() {
-      var r = g.getBoundingClientRect(); if (!r.width) return true; g.style.visibility = 'hidden';
-      var ok = [r.left + 2, r.left + r.width / 2, r.right - 2].every(function (x) { var e = document.elementFromPoint(x, r.top + r.height / 2); return !(e && e.closest && e.closest('a,button,input,select,img,svg')); });
-      g.style.visibility = ''; return ok;
-    }
-    function spot() {
-      if (getComputedStyle(g).display === 'none') return;
-      var hb1 = g.parentNode, cands = [];
-      var tel = hb1 && hb1.querySelector && hb1.querySelector('a[href^="tel:"]');
-      if (tel && tel.getBoundingClientRect().width) { var tr1 = tel.getBoundingClientRect(), hr = hb1.getBoundingClientRect(); cands.push(['l', Math.round(tr1.right - hr.left + 8)]); } /* אחרי מספר הטלפון */
-      cands.push(['l', 6], ['r', 6]);
-      for (var i = 0; i < cands.length; i++) { var c = cands[i]; g.style.left = c[0] === 'l' ? c[1] + 'px' : 'auto'; g.style.right = c[0] === 'r' ? c[1] + 'px' : 'auto'; if (free()) return; }
-      g.style.left = cands[0][1] + 'px'; g.style.right = 'auto';
-    }
-    setTimeout(spot, 300); setTimeout(spot, 1500); window.addEventListener('load', spot); window.addEventListener('resize', spot);
+    /* הגלובוס קבוע בפינה השמאלית של הפס השחור – לא זז ולא מכסה טקסט; תפריט/עגלה פתוחים מכסים אותו */
+    function lift() { var r = g.getBoundingClientRect(); if (!r.width) return; var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (e && e !== g && !g.contains(e)) g.style.zIndex = '9990'; } /* רק אם משהו קבוע בדף מסתיר אותו מיד בטעינה */
+    setTimeout(lift, 400); setTimeout(lift, 1600);
+    if (/[?&]hendiag=1/.test(location.search)) ls('hen_diag', '1'); else if (/[?&]hendiag=0/.test(location.search)) ls('hen_diag', null);
+    if (ls('hen_diag') === '1') diag();
     /* הודעה חד-פעמית לגולש שהדפדפן שלו באנגלית/רוסית/צרפתית */
     var bl = (navigator.language || '').slice(0, 2).toLowerCase();
     var MSG = { en: ['This site is also available in English', 'Switch to English', 'No thanks'], ru: ['\u042D\u0442\u043E\u0442 \u0441\u0430\u0439\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0438 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u044F\u0437\u044B\u043A\u0435', '\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u0438\u0439', '\u041D\u0435\u0442, \u0441\u043F\u0430\u0441\u0438\u0431\u043E'], fr: ['Ce site est aussi disponible en fran\u00E7ais', 'Passer en fran\u00E7ais', 'Non merci'] };
