@@ -249,6 +249,8 @@
       'html[data-hen-lang] .hen-hh{margin-left:8px!important}html[data-hen-lang] .newsletter_btn{width:auto!important;min-width:49px;padding:0 10px!important;white-space:nowrap}' +
       /* טקסטים ארוכים (תיאור קטגוריה, דפי תוכן) – משמאל לימין עם שוליים */
       'html[data-hen-lang] .category_desc,html.hen-ltrc #page_show_content{direction:ltr;text-align:left;padding-left:16px;padding-right:16px}' +
+      /* טקסט תיאור הקטגוריה בתחתית: מרווח משמאל, כדי שהלשונית הצפה "לכל שאלה" ועיגול "מארזים" לא יסתירו את תחילת השורות */
+      'html.hen-ltrc [id^="category_bottomDesc_"],html.hen-ltrc .category_desc{padding-left:58px!important}@media(max-width:767px){html.hen-ltrc [id^="category_bottomDesc_"],html.hen-ltrc .category_desc{padding-left:46px!important}}' +
       /* סינון בצד: שם ומספר בשורה אחת, משמאל לימין */
       'html[data-hen-lang] .group_values .line{direction:ltr;text-align:left}html[data-hen-lang] .group_values .line>span.float_right{float:none!important;display:inline}' +
       /* מחיר בריבועי הגודל: יחידה אחת משמאל לימין (200 ₪) */
