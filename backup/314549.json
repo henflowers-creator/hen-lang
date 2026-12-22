@@ -1,0 +1,14 @@
+{
+ "id": 314549,
+ "title": "HEN-LANG מילון תרגום (EN/RU/FR) – דף השוואה בלבד",
+ "comment": "כבוי 22/12/2026 00:37 לבקשת אייל – HEN 21/12/2026 v1 – מילון התרגום לאנגלית/רוסית/צרפתית (דחוס). נטען רק בדף ההשוואה /compare/show שאינו בשימוש באתר, וממנו קורא אותו קובץ \"HEN-LANG מנוע\". לבד הוא לא מציג ולא משנה דבר באתר (סוג text/plain, לא מורץ). ביטול: להסיר \"פעיל\" ולשמור.",
+ "component_type": "store",
+ "layout_title": "compare",
+ "position": "315",
+ "visable": false,
+ "can_edited_by": "permission_admin_all_users_all",
+ "css": "",
+ "head_html": "",
+ "foot_html_file": "314549_foot_html.html",
+ "note": "foot_html = <script type=text/plain id=hen-dict data-v=1> + base64(deflate-raw(src/hen-dict.json)) + </script>. The dictionary JSON decoded from Konimbo matched src/hen-dict.json exactly (sha256 f031f079198cb847...). The base64 here was re-compressed, so bytes differ but the content is identical."
+}

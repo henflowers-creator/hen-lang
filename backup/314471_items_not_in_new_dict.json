@@ -1,0 +1,207 @@
+{
+ "pages|משלוח פרחיםנתניהמשלוח פרחיםכפר סבאמשלוח פרחיםרעננהמשלוח פרחיםהוד השרוןמשלוח פרחיםכפר יונהמשלוח פרחיםתל מונדמשלוח פרחיםאבן יהודהמשלוח פרחיםקדימהמשלוח פרחיםפרדסיה": [
+  "P",
+  null,
+  null
+ ],
+ "pages|פרחים וצמחים באות ש’": [
+  "P",
+  null,
+  null
+ ],
+ "pages|פרחים לוולנטייןזר טוליפ וזרים חורפייםפרחי חן בקניון דרוריםפרחים שונים לעונות שונותמשלוחי פרחים בקיץסידור פרחיםמשלוחי פרחיםחנות פרחים בשרוןמשלוח פרחים מהיום להיום בשרוןמשלוח פרחים לבית חוליםפרחים שמדברים בשקט": [
+  "P",
+  null,
+  null
+ ],
+ "cart|#opt:משלוח חינם בקניה מעל ₪150 - 0 ₪": [
+  "Free delivery on purchases over ₪150 - ₪0",
+  "Бесплатная доставка при покупке от 150 ₪ – 0 ₪",
+  "Livraison offerte dès 150 ₪ d'achat – 0 ₪"
+ ],
+ "hyb|\\uD83C\\uDF82 יום הולדת": [
+  "🎂 Birthday",
+  "🎂 День рождения",
+  "🎂 Anniversaire"
+ ],
+ "hyb|\\uD83D\\uDC8D יום נישואין": [
+  "💍 Anniversary",
+  "💍 Годовщина свадьбы",
+  "💍 Anniversaire de mariage"
+ ],
+ "hyb|\\uD83D\\uDE4F תודה": [
+  "🙏 Thank you",
+  "🙏 Спасибо",
+  "🙏 Merci"
+ ],
+ "hyb|\\uD83D\\uDC76 לידה": [
+  "👶 New baby",
+  "👶 Рождение ребёнка",
+  "👶 Naissance"
+ ],
+ "hyb|\\uD83C\\uDFE1 בית חדש": [
+  "🏡 New home",
+  "🏡 Новоселье",
+  "🏡 Nouvelle maison"
+ ],
+ "hyb|\\uD83C\\uDF81 הפתעה": [
+  "🎁 Surprise",
+  "🎁 Сюрприз",
+  "🎁 Surprise"
+ ],
+ "hyb|\\uD83D\\uDC70 כלה": [
+  "👰 Bride",
+  "👰 Невеста",
+  "👰 Mariée"
+ ],
+ "hyb|\\uD83D\\uDD6F️ ניחומים": [
+  "🕯️ Condolences",
+  "🕯️ Соболезнования",
+  "🕯️ Condoléances"
+ ],
+ "hyb|הזר שבקישור לא זמין כרגע \\uD83D\\uDE4F אפשר לבחור זר אחר בכמה לחיצות.": [
+  "The bouquet in the link isn't available right now 🙏 You can choose another bouquet in a few taps.",
+  "Букет по ссылке сейчас недоступен 🙏 Можно выбрать другой букет в несколько нажатий.",
+  "Le bouquet du lien n'est pas disponible pour le moment 🙏 Vous pouvez en choisir un autre en quelques clics."
+ ],
+ "hyb|היי \\uD83C\\uDF38 כאן מזמינים זר בכמה לחיצות.": [
+  "Hi 🌸 Here you can order a bouquet in a few taps.",
+  "Привет 🌸 Здесь можно заказать букет в несколько нажатий.",
+  "Bonjour 🌸 Ici, commandez un bouquet en quelques clics."
+ ],
+ "hyb|\\uD83D\\uDCAC לבדוק בוואטסאפ": [
+  "💬 Check on WhatsApp",
+  "💬 Уточнить в WhatsApp",
+  "💬 Vérifier sur WhatsApp"
+ ],
+ "hyb|\\uD83D\\uDCC5 תאריך אחר": [
+  "📅 Another date",
+  "📅 Другая дата",
+  "📅 Une autre date"
+ ],
+ "hyb|להיום כבר לא נספיק \\uD83D\\uDE4F הזמנות למשלוח באותו היום מתקבלות עד": [
+  "We can't make it for today 🙏 Same-day orders are accepted until",
+  "На сегодня уже не успеем 🙏 Заказы с доставкой в тот же день принимаются до",
+  "Nous ne pourrons pas livrer aujourd'hui 🙏 Les commandes pour le jour même sont acceptées jusqu'à"
+ ],
+ "hyb|להיום כבר מאוחר מדי \\uD83D\\uDE4F אפשר לבחור את המשלוח הקרוב בכפתורים.": [
+  "It's too late for today 🙏 You can choose the next delivery with the buttons.",
+  "На сегодня уже поздно 🙏 Ближайшую доставку можно выбрать кнопками.",
+  "Il est trop tard pour aujourd'hui 🙏 Choisissez la prochaine livraison avec les boutons."
+ ],
+ "hyb|בשבת אין משלוחים – בחרו יום אחר \\uD83D\\uDE4F": [
+  "No deliveries on Saturday – choose another day 🙏",
+  "В субботу доставки нет – выберите другой день 🙏",
+  "Pas de livraison le samedi – choisissez un autre jour 🙏"
+ ],
+ "hyb|\\uD83D\\uDC90 זרי פרחים": [
+  "💐 Bouquets",
+  "💐 Букеты",
+  "💐 Bouquets"
+ ],
+ "hyb|בחירה מצוינת \\uD83D\\uDC90 איזה סגנון אוהבים?": [
+  "Great choice 💐 Which style do you like?",
+  "Отличный выбор 💐 Какой стиль вам нравится?",
+  "Excellent choix 💐 Quel style aimez-vous ?"
+ ],
+ "hyb|\\uD83C\\uDF3F סידורי פרחים": [
+  "🌿 Flower arrangements",
+  "🌿 Цветочные композиции",
+  "🌿 Compositions florales"
+ ],
+ "hyb|סידור מרשים לכל פינה \\uD83C\\uDF3F איזה סוג?": [
+  "An impressive arrangement for every corner 🌿 Which kind?",
+  "Эффектная композиция для любого уголка 🌿 Какой вид?",
+  "Une composition remarquable pour chaque coin 🌿 Quel type ?"
+ ],
+ "hyb|\\uD83C\\uDF6B זר מתוק": [
+  "🍫 Sweet bouquet",
+  "🍫 Сладкий букет",
+  "🍫 Bouquet gourmand"
+ ],
+ "hyb|מתוק! \\uD83C\\uDF6B מה מתאים לכם?": [
+  "Sweet! 🍫 What suits you?",
+  "Сладко! 🍫 Что вам подходит?",
+  "Gourmand ! 🍫 Qu'est-ce qui vous plaît ?"
+ ],
+ "hyb|מתנה שנשארת לאורך זמן \\uD83E\\uDEB4 איזה עציץ?": [
+  "A gift that lasts 🪴 Which plant?",
+  "Подарок надолго 🪴 Какое растение?",
+  "Un cadeau qui dure 🪴 Quelle plante ?"
+ ],
+ "hyb|במה בא לכם לפנק? \\uD83C\\uDF81": [
+  "What would you like to treat them with? 🎁",
+  "Чем хотите порадовать? 🎁",
+  "De quoi voulez-vous les gâter ? 🎁"
+ ],
+ "hyb|\\uD83D\\uDC47 לחצו לבחירה": [
+  "👇 Tap to choose",
+  "👇 Нажмите, чтобы выбрать",
+  "👇 Touchez pour choisir"
+ ],
+ "hyb|אין כרגע מוצרים בטווח הזה – נסו טווח אחר \\uD83D\\uDE42": [
+  "No products in this range right now – try another range 🙂",
+  "Сейчас нет товаров в этом диапазоне – попробуйте другой 🙂",
+  "Aucun produit dans cette fourchette pour le moment – essayez-en une autre 🙂"
+ ],
+ "hyb|אין כרגע מוצרים כאן – נסו קטגוריה אחרת \\uD83D\\uDE42": [
+  "No products here right now – try another category 🙂",
+  "Сейчас здесь нет товаров – попробуйте другую категорию 🙂",
+  "Aucun produit ici pour le moment – essayez une autre catégorie 🙂"
+ ],
+ "hyb|להוסיף משהו קטן? שוקולד, בלון או כרטיס ברכה \\uD83C\\uDF88": [
+  "Add a little something? Chocolate, a balloon or a greeting card 🎈",
+  "Добавить что-нибудь небольшое? Шоколад, шар или открытку 🎈",
+  "Ajouter un petit plus ? Chocolat, ballon ou carte de vœux 🎈"
+ ],
+ "hyb|מלאו בבקשה את הפרטים בטופס למעלה \\uD83D\\uDC46 ואז \"המשך\".": [
+  "Please fill in the details in the form above 👆 and then \"Continue\".",
+  "Пожалуйста, заполните данные в форме выше 👆 и нажмите «Продолжить».",
+  "Veuillez remplir les informations du formulaire ci-dessus 👆 puis « Continuer »."
+ ],
+ "hyb|מה לכתוב בברכה? \\uD83D\\uDC8C": [
+  "What should the greeting say? 💌",
+  "Что написать в поздравлении? 💌",
+  "Que doit dire le message ? 💌"
+ ],
+ "hyb|\\uD83D\\uDC64 למי:": [
+  "👤 To:",
+  "👤 Кому:",
+  "👤 Pour :"
+ ],
+ "hyb|\\uD83D\\uDCF1 הטלפון שלך:": [
+  "📱 Your phone:",
+  "📱 Ваш телефон:",
+  "📱 Votre téléphone :"
+ ],
+ "hyb|\\uD83D\\uDE9A משלוח": [
+  "🚚 Delivery",
+  "🚚 Доставка",
+  "🚚 Livraison"
+ ],
+ "hyb|\\uD83D\\uDD12 לתשלום מאובטח": [
+  "🔒 To secure payment",
+  "🔒 К безопасной оплате",
+  "🔒 Vers le paiement sécurisé"
+ ],
+ "hyb|מלאו את הפרטים למעלה \\uD83D\\uDC46": [
+  "Fill in the details above 👆",
+  "Заполните данные выше 👆",
+  "Remplissez les informations ci-dessus 👆"
+ ],
+ "hyb|לא מופיע ברשימה? חפשו את היישוב כאן \\uD83D\\uDC47": [
+  "Not on the list? Search for the town here 👇",
+  "Нет в списке? Найдите населённый пункт здесь 👇",
+  "Pas dans la liste ? Cherchez la localité ici 👇"
+ ],
+ "hyb|ברשימת יישובי המשלוח שלנו \\uD83D\\uDE41": [
+  "in our list of delivery towns 🙁",
+  "в нашем списке населённых пунктов доставки 🙁",
+  "dans notre liste de localités de livraison 🙁"
+ ],
+ "hyb|לא נורא \\uD83D\\uDE42 אנחנו נבדוק ונתאם עם המקבל/ת.": [
+  "No problem 🙂 We'll check and arrange it with the recipient.",
+  "Ничего страшного 🙂 Мы уточним и согласуем с получателем.",
+  "Pas de souci 🙂 Nous vérifierons et conviendrons avec le destinataire."
+ ]
+}

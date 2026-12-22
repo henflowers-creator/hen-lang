@@ -1,0 +1,16 @@
+{
+ "id": 314471,
+ "title": "גיבוי תרגום – מוצרים (HEN) – לא פעיל",
+ "comment": "HEN 21/12/2026 – גיבוי בלבד, לא להפעיל! כל תרגומי המוצרים לאנגלית/רוסית/צרפתית (682 שורות תיאור + 265 שמות מוצרים) בשדה body_html (window.HEN_TR_BACKUP). ישמש לבניית הייבריד התרגום. אין לו שום השפעה על האתר כשהוא כבוי. | 21/12/2026 גיבוי #2 בשדה head_html (window.HEN_TR_BACKUP2): דפים, מאמרים, יישובים, תקנון, עגלה, תוספות, תבניות וטקסטי הייברידים – גיבוי בלבד.",
+ "component_type": "store",
+ "layout_title": "item",
+ "position": "313",
+ "visable": false,
+ "content": "head_html (531,497 chars) = window.HEN_TR_BACKUP2 {pages 985, cart 152, addons 19, towns 68, tpl 47, rules 16, filters 10, sizes 4, days 6, hyb 662}; foot_html (385,381 chars) = window.HEN_TR_BACKUP {lines 682, tr 682, titles 265}",
+ "check_22_12_2026": {
+  "product lines (682)": "all present in the new dictionary; 90 have newer corrected wording",
+  "product titles (265)": "all present; 1 newer wording",
+  "pages/cart/addons/towns/filters/sizes/days/tpl": "present in src/hen-dict.json (towns kept in a newer format)",
+  "not in new dictionary": "41 items saved in 314471_items_not_in_new_dict.json (3 placeholder page texts, 1 cart option, 37 chat texts – the chat stays Hebrew by decision)"
+ }
+}
