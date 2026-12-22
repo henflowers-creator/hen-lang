@@ -223,7 +223,10 @@
     var o = t.parentNode.querySelector('.hen-tt');
     if (o && lastTT === t.innerHTML) return;
     lastTT = t.innerHTML;
-    var c = t.cloneNode(true), ch = false, w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), n;
+    var c = t.cloneNode(true), ch = false;
+    /* ההערה האפורה וטקסט הסגירה – לא בעותק: קוד הטיימר באתר מחפש אותם בכל .title ומעביר/מחבר אותם (הכפלה) */
+    Array.prototype.forEach.call(c.querySelectorAll('.hen-tm-note,.hen-tm-closed'), function (x) { x.remove(); });
+    var w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) { if (!HE.test(n.nodeValue)) continue; var r = trMulti(n.nodeValue); if (r) { n.nodeValue = n.nodeValue.match(/^\s*/)[0] + r.replace(/^\s+/, '') + n.nodeValue.match(/\s*$/)[0]; ch = true; bd(n.parentNode); } }
     if (!ch) { if (o) o.remove(); t.style.removeProperty('display'); return; }
     c.className = t.className + ' hen-tt hen-notr'; c.setAttribute('data-hen-bd', '1');
