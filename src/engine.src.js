@@ -304,7 +304,7 @@
       'html[data-hen-lang] .group_values .line{direction:ltr;text-align:left}html[data-hen-lang] .group_values .line>span.float_right{float:none!important;display:inline}' +
       /* מחיר בריבועי הגודל: יחידה אחת משמאל לימין (200 ₪) */
       'html[data-hen-lang] .title_price .price_input{unicode-bidi:isolate;direction:ltr;padding-left:4px}' +
-      'html[data-hen-lang] .friend_item_option_carousel h3{font-size:13px!important;white-space:nowrap}' +
+      'html[data-hen-lang] .friend_item_option_carousel h3{font-size:15px!important;white-space:nowrap;text-indent:0!important;padding-right:49px!important}' + /* מקום לתג המספר בצד ימין, כמו ה-text-indent במקור */
       /* שמות תוספות בקרוסלה: 2 שורות בדיוק, עם … במקום גלישה */
       'html[data-hen-lang] .owl-item em.item a > b{font-size:12.5px!important;line-height:17px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
     document.head.appendChild(css);
