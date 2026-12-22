@@ -462,7 +462,18 @@
     stripFix(); setTimeout(stripFix, 1200); setTimeout(stripFix, 3000);
   }
   /* פס היישובים בנייד: בשפות הזרות הטקסט ארוך יותר (2 שורות) – מזיזים את שביל הניווט למטה כדי שלא יוסתר */
+  /* תיבות עם עיצוב מוטבע שמונע ירידת שורה (למשל "איפה ממלאים את הפרטים?" בתיבה הירוקה) – בשפות הזרות הטקסט ארוך יותר */
+  function wrapFix() {
+    try {
+      if (lang === 'he') return;
+      Array.prototype.forEach.call(document.querySelectorAll('.custom-info-box-details > span'), function (e) {
+        if (e.style.getPropertyValue('white-space') !== 'nowrap') return;
+        keepAttr(e, 'style', e.getAttribute('style') || ''); e.style.setProperty('white-space', 'normal', 'important'); e.style.setProperty('min-width', '0', 'important'); e.style.setProperty('flex', '1 1 auto', 'important');
+      });
+    } catch (e) { }
+  }
   function stripFix() {
+    wrapFix();
     try {
       var sl = document.getElementById('msg_slider_283245'), b = document.getElementById('bread_crumbs'); if (!sl || !b || innerWidth > 767 || scrollY > 5) return;
       keepAttr(b, 'style', b.getAttribute('style') || ''); b.style.removeProperty('margin-top');
