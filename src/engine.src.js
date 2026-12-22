@@ -93,7 +93,7 @@
   /* ---------- DOM ---------- */
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1, OPTION: 1 };
   /* לא מתרגמים: צ'אט, ביקורות ושאלות-תשובות של לקוחות, כלי הצוות (העתקת קישור), מילון שמות הפרחים */
-  var NOTR = '#hen-chat,.hc-leave,.hen-notr,[contenteditable],.FlipClockWrapper_285055 .title,#item_reviews_content,#item_qa_content,.answer_content,#hen-send,[class*="elfsight-app"],#__EAAPS_PORTAL,[class*="eapps-"]' + (CFG.k === 'p20162' ? ',#longMessageMEM' : '');
+  var NOTR = '#hen-chat,.hc-leave,.hen-notr,[contenteditable],.FlipClockWrapper_285055 .title,#item_reviews_content,#item_qa_content,.answer_content,#hen-send,[class*="elfsight-app"],#__EAAPS_PORTAL,[class*="eapps-"]' + (CFG.k === 'p20162' ? ',#longMessageMEM' : '') + (CFG.k === 'p54534' ? ',#page_show_content' : ''); /* דף BouquetMate – יש לו אתר בינלאומי משלו */
   /* בלוקים: טקסט שמפוצל בין כמה צמתים (למשל <strong>כותרת –</strong> המשך) מתורגם כשלם */
   var BLK = 'p,li,h1,h2,h3,h4,h5,h6,td,th,dt,dd,blockquote,figcaption,label,a,strong,b,em,span';
   var BAD = /^(INPUT|SELECT|TEXTAREA|BUTTON|IMG|svg|IFRAME|UL|OL|DIV|P|TABLE|SCRIPT|STYLE)$/;
@@ -320,7 +320,7 @@
     if (lang === 'he' || !D) return;
     document.documentElement.setAttribute('data-hen-lang', lang);
     document.documentElement.setAttribute('lang', lang);
-    if (CFG.k !== 'p20162') document.documentElement.classList.add('hen-ltrc'); /* מילון שמות הפרחים נשאר בעברית ובכיוון המקורי */
+    if (CFG.k !== 'p20162' && CFG.k !== 'p54534') document.documentElement.classList.add('hen-ltrc'); /* מילון שמות הפרחים נשאר בעברית ובכיוון המקורי */
     try { walk(document.body); var tt = tr(document.title); if (tt) document.title = tt; cityHelper(); } catch (e) { }
     window.__henT.done = ms();
     var busy = false, pend = [];
