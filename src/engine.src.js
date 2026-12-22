@@ -93,7 +93,7 @@
   /* ---------- DOM ---------- */
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1, OPTION: 1 };
   /* לא מתרגמים: צ'אט, ביקורות ושאלות-תשובות של לקוחות, כלי הצוות (העתקת קישור), מילון שמות הפרחים */
-  var NOTR = '#hen-chat,.hc-leave,.hen-notr,[contenteditable],.FlipClockWrapper_285055 .title,#item_reviews_content,#item_qa_content,#hen-send' + (CFG.k === 'p20162' ? ',#longMessageMEM' : '');
+  var NOTR = '#hen-chat,.hc-leave,.hen-notr,[contenteditable],.FlipClockWrapper_285055 .title,#item_reviews_content,#item_qa_content,.answer_content,#hen-send,[class*="elfsight-app"],#__EAAPS_PORTAL,[class*="eapps-"]' + (CFG.k === 'p20162' ? ',#longMessageMEM' : '');
   /* בלוקים: טקסט שמפוצל בין כמה צמתים (למשל <strong>כותרת –</strong> המשך) מתורגם כשלם */
   var BLK = 'p,li,h1,h2,h3,h4,h5,h6,td,th,dt,dd,blockquote,figcaption,label,a,strong,b,em,span';
   var BAD = /^(INPUT|SELECT|TEXTAREA|BUTTON|IMG|svg|IFRAME|UL|OL|DIV|P|TABLE|SCRIPT|STYLE)$/;
@@ -122,14 +122,15 @@
       }
     }
     el.setAttribute('data-hen-bd', '1');
-    if (!marks.length) { el.textContent = r; return; }
+    /* "\n" בתרגום = ירידת שורה (<br>) כמו במקור */
+    function txt(fr, t) { t.split('\n').forEach(function (p, i) { if (i) fr.appendChild(document.createElement('br')); if (p) fr.appendChild(document.createTextNode(p)); }); }
     marks.sort(function (x, y) { return x[0] - y[0]; });
     var frag = document.createDocumentFragment(), pos = 0;
     marks.forEach(function (mk) {
-      if (mk[0] > pos) frag.appendChild(document.createTextNode(r.slice(pos, mk[0])));
+      if (mk[0] > pos) txt(frag, r.slice(pos, mk[0]));
       var cl = mk[2]; cl.textContent = mk[1]; frag.appendChild(cl); pos = mk[0] + mk[1].length;
     });
-    if (pos < r.length) frag.appendChild(document.createTextNode(r.slice(pos)));
+    if (pos < r.length) txt(frag, r.slice(pos));
     while (el.firstChild) el.removeChild(el.firstChild); el.appendChild(frag);
   }
   function blocks(root) {
