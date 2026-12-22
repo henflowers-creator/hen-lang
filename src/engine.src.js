@@ -1,0 +1,319 @@
+(function () {
+  'use strict';
+  try {
+  /* HEN-LANG v2 – תוסף חיצוני. נטען ע"י ההייבריד הקטן (loader) בלבד; הבדיקה מי מקבל את התוסף נמצאת שם. */
+  if (window.__henLang) return; window.__henLang = 1;
+  var CFG = window.__henCfg || {};
+  var BASE = CFG.d || '';            // כתובת תיקיית המילונים (כולל גרסה)
+  var LS = window.localStorage, Q = new URLSearchParams(location.search);
+  function ls(k, v) { try { if (v === undefined) return LS.getItem(k); if (v === null) LS.removeItem(k); else LS.setItem(k, v); } catch (e) { return null; } }
+  if (!BASE) return;
+
+  var NAMES = { he: '\u05E2\u05D1\u05E8\u05D9\u05EA', en: 'English', ru: '\u0420\u0443\u0441\u0441\u043A\u0438\u0439', fr: 'Fran\u00E7ais' };
+  var q = (Q.get('lang') || '').toLowerCase();
+  if (NAMES[q]) ls('hen_lang', q);
+  var lang = ls('hen_lang') || 'he'; if (!NAMES[lang]) lang = 'he';
+  var LI = { en: 0, ru: 1, fr: 2 }[lang];
+  var HE = /[\u0590-\u05FF]/;
+  /* קיצורים: טקסטים שבתרגום המלא ארוכים מדי למקום שלהם (שורת הטלפון בהדר, תפריט הקטגוריות העליון) */
+  var OVR = {
+    '\u05DC\u05DB\u05DC \u05E9\u05D0\u05DC\u05D4, \u05E6\u05D5\u05D5\u05EA \u05D4\u05E9\u05D5\u05D6\u05E8\u05D9\u05DD:': ['Questions? Our florists:', '\u0412\u043E\u043F\u0440\u043E\u0441\u044B? \u0424\u043B\u043E\u0440\u0438\u0441\u0442\u044B:', 'Questions ? Fleuristes :'],
+    '\u05DC\u05DB\u05DC \u05E9\u05D0\u05DC\u05D4, \u05E6\u05D5\u05D5\u05EA \u05D4\u05E9\u05D5\u05D6\u05E8\u05D9\u05DD: 09-9745678': ['Questions? Our florists: 09-9745678', '\u0412\u043E\u043F\u0440\u043E\u0441\u044B? \u0424\u043B\u043E\u0440\u0438\u0441\u0442\u044B: 09-9745678', 'Questions ? Fleuristes : 09-9745678']
+  };
+  var NAVSEL = '.element_general_prime_categories ul.store_categories > li > a';
+  var NAV = {
+    '\u05D6\u05E8\u05D9 \u05E4\u05E8\u05D7\u05D9\u05DD': ['Bouquets', '\u0411\u0443\u043A\u0435\u0442\u044B', 'Bouquets'],
+    '\u05E1\u05D9\u05D3\u05D5\u05E8\u05D9 \u05E4\u05E8\u05D7\u05D9\u05DD': ['Arrangements', '\u041A\u043E\u043C\u043F\u043E\u0437\u0438\u0446\u0438\u0438', 'Compositions'],
+    '\u05D6\u05E8 \u05DE\u05EA\u05D5\u05E7': ['Sweet', '\u0421\u043B\u0430\u0434\u043A\u0438\u0435', 'Gourmands'],
+    '\u05D4\u05DE\u05D9\u05D5\u05D7\u05D3\u05D9\u05DD \u05E9\u05DC\u05E0\u05D5': ['Specials', '\u041E\u0441\u043E\u0431\u044B\u0435', 'Sp\u00E9cial'],
+    '\u05E2\u05E6\u05D9\u05E6\u05D9\u05DD': ['Plants', '\u0420\u0430\u0441\u0442\u0435\u043D\u0438\u044F', 'Plantes'],
+    '\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3': ['Chocolate', '\u0428\u043E\u043A\u043E\u043B\u0430\u0434', 'Chocolat'],
+    '\u05D6\u05E8\u05D9 \u05DB\u05DC\u05D4': ['Bridal', '\u0421\u0432\u0430\u0434\u0435\u0431\u043D\u044B\u0435', 'Mari\u00E9e'],
+    '\u05D6\u05E8\u05D9 \u05D0\u05D1\u05DC': ['Funeral', '\u0422\u0440\u0430\u0443\u0440\u043D\u044B\u0435', 'Deuil'],
+    '\u05EA\u05D5\u05E1\u05E4\u05D5\u05EA': ['Add-ons', '\u0414\u043E\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F', 'Extras']
+  };
+
+  /* בלי מסך ריק: הדף מוצג מיד, והטקסט מתחלף כשהתרגום מוכן */
+
+  /* ---------- dictionary ----------
+     הקבצים בנויים מראש לשפה אחת (build.js):
+       core.json – {exact, towns, sizes, days, addons, tpl, rules}: ממשק, תפריטים, עגלה, יישובים, שמות מוצרים, טקסטים משותפים
+       p/<מפתח-דף>.json – {exact}: הטקסטים של הדף הספציפי (מוצר / קטגוריה / דף תוכן)
+       all.json – {exact}: כל הטקסטים, נטען ברקע אחרי שהדף כבר מתורגם (ונשמר במטמון הדפדפן) */
+  var D = null, TPL = [], RUL = [], EP = 1;
+  /* מצב תיעוד לסריקה בלבד (hen_rec=1 בדפדפן הבודק): אילו טקסטים תורגמו בדף ואילו חסרים */
+  var REC = ls('hen_rec') === '1' ? (window.__henRec = { h: {}, m: {} }) : null;
+  function hit(k) { if (REC) REC.h[k] = 1; }
+  function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function addExact(o) { var n = 0; if (o && o.exact) for (var k in o.exact) { if (o.exact[k] && D.exact[k] !== o.exact[k]) { D.exact[k] = o.exact[k]; n++; } } return n; }
+  var XTRA = {"\u05dc\u05db\u05dc \u05e9\u05d0\u05dc\u05d4,": ["Any questions?", "\u0415\u0441\u0442\u044c \u0432\u043e\u043f\u0440\u043e\u0441\u044b?", "Des questions ?"], "\u05de\u05d7\u05d9\u05e8:": ["Price:", "\u0426\u0435\u043d\u0430:", "Prix :"], "\u05de\u05d7\u05d9\u05e8 \u05dc\u05d9\u05d7\u05f3": ["Unit price", "\u0426\u0435\u043d\u0430 \u0437\u0430 \u0448\u0442.", "Prix unitaire"], "\u05d4\u05d8\u05d1\u05d5\u05ea \u05dc\u05e9\u05d3\u05e8\u05d5\u05d2 \u05d7\u05d1\u05d9\u05dc\u05d4": ["Package upgrade", "\u0423\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u0435 \u043f\u0430\u043a\u0435\u0442\u0430", "Option du pack"], "\u05d4\u05d8\u05d1\u05d5\u05ea \u05dc\u05e9\u05d3\u05e8\u05d5\u05d2 \u05d7\u05d1\u05d9\u05dc\u05d4:": ["Package upgrade:", "\u0423\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u0435 \u043f\u0430\u043a\u0435\u0442\u0430:", "Option du pack :"], "\u05d4\u05d8\u05d1\u05d5\u05ea \u05dc\u05e9\u05d3\u05e8\u05d5\u05d2 \u05d7\u05d1\u05d9\u05dc\u05d4: \u05de\u05e9\u05dc\u05d5\u05d7 \u05d7\u05d9\u05e0\u05dd": ["Package upgrade: free delivery", "\u0423\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u0435 \u043f\u0430\u043a\u0435\u0442\u0430: \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u0430\u044f \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0430", "Option du pack : livraison offerte"], "\u05d4\u05de\u05e9\u05da \u05dc\u05d4\u05d6\u05de\u05e0\u05d4": ["Continue to checkout", "\u041e\u0444\u043e\u0440\u043c\u0438\u0442\u044c \u0437\u0430\u043a\u0430\u0437", "Passer la commande"], "\u05de\u05de\u05e9\u05d9\u05db\u05d9\u05dd \u05dc\u05d4\u05d5\u05e1\u05d9\u05e3 \u05de\u05d5\u05e6\u05e8\u05d9\u05dd": ["Continue shopping", "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043f\u043e\u043a\u0443\u043f\u043a\u0438", "Continuer mes achats"], "\u05ea\u05d0\u05e8\u05d9\u05da \u05de\u05e9\u05dc\u05d5\u05d7": ["Delivery date", "\u0414\u0430\u0442\u0430 \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0438", "Date de livraison"], "\u05ea\u05d5\u05e1\u05e4\u05d5\u05ea \u05d5\u05e9\u05d3\u05e8\u05d5\u05d2\u05d9\u05dd": ["Add-ons & upgrades", "\u0414\u043e\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u044f \u0438 \u0443\u043b\u0443\u0447\u0448\u0435\u043d\u0438\u044f", "Suppl\u00e9ments et options"], "\u05d1\u05d7\u05e8 \u05ea\u05d5\u05e1\u05e4\u05d5\u05ea": ["Choose add-ons", "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u043e\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u044f", "Choisissez des suppl\u00e9ments"], "\u05e7\u05e8\u05d0 \u05e2\u05d5\u05d3...": ["Read more...", "\u0427\u0438\u0442\u0430\u0442\u044c \u0434\u0430\u043b\u0435\u0435...", "Lire la suite..."], "\u05d7\u05d5\u05d5\u05ea \u05d3\u05e2\u05ea": ["Reviews", "\u041e\u0442\u0437\u044b\u0432\u044b", "Avis"], "\u05de\u05d9\u05d3\u05e2 \u05e0\u05d5\u05e1\u05e3": ["More info", "\u041f\u043e\u0434\u0440\u043e\u0431\u043d\u0435\u0435", "Plus d'infos"], "\u05de\u05e9\u05dc\u05d5\u05d7 \u05d7\u05d9\u05e0\u05dd \u05d1\u05db\u05dc \u05d4\u05d6\u05de\u05e0\u05d4 \u05d1\u05d0\u05ea\u05e8!": ["Free delivery on every online order!", "\u0411\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u0430\u044f \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u043f\u0440\u0438 \u043b\u044e\u0431\u043e\u043c \u0437\u0430\u043a\u0430\u0437\u0435 \u043d\u0430 \u0441\u0430\u0439\u0442\u0435!", "Livraison offerte pour toute commande en ligne !"], "\u05de\u05ea\u05d0\u05e8\u05d9\u05da:": ["From date:", "\u0421 \u0434\u0430\u0442\u044b:", "\u00c0 partir du :"], "\u05ea\u05e9\u05d5\u05d1\u05d4": ["Answer", "\u041e\u0442\u0432\u0435\u0442", "R\u00e9ponse"], "\u05de\u05d0\u05ea \u05de\u05e0\u05d4\u05dc \u05d4\u05d0\u05ea\u05e8": ["by the site manager", "\u043e\u0442 \u0430\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0442\u043e\u0440\u0430 \u0441\u0430\u0439\u0442\u0430", "par l'administrateur du site"]};
+  var XRUL = [["^\u05d4\u05d6\u05de\u05e0\u05d5\u05ea \u05dc\u05d0\u05e1\u05e4\u05e7\u05d4 \u05de\u05d4\u05d9\u05d5\u05dd \u05dc\u05d4\u05d9\u05d5\u05dd \u05e2\u05d3 \u05d4\u05e9\u05e2\u05d4 (\\d{1,2}:\\d{2})$", null, "Same-day delivery for orders placed by $1", "\u0414\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u0432 \u0434\u0435\u043d\u044c \u0437\u0430\u043a\u0430\u0437\u0430 \u2014 \u043f\u0440\u0438 \u0437\u0430\u043a\u0430\u0437\u0435 \u0434\u043e $1", "Livraison le jour m\u00eame pour toute commande pass\u00e9e avant $1"], ["^\u05d0\u05d7\u05e8\u05d9 (\\d{1,2}:\\d{2}) \u2013 \u05e0\u05e1\u05e4\u05e7 \u05d0\u05ea \u05d4\u05d6\u05de\u05e0\u05ea\u05db\u05dd \u05de\u05d7\u05e8 \u05d0\u05d5 \u05d1\u05db\u05dc \u05ea\u05d0\u05e8\u05d9\u05da \u05e9\u05ea\u05d1\u05d7\u05e8\u05d5$", null, "After $1 \u2013 we'll deliver your order tomorrow or on any date you choose", "\u041f\u043e\u0441\u043b\u0435 $1 \u2014 \u0434\u043e\u0441\u0442\u0430\u0432\u0438\u043c \u0432\u0430\u0448 \u0437\u0430\u043a\u0430\u0437 \u0437\u0430\u0432\u0442\u0440\u0430 \u0438\u043b\u0438 \u0432 \u043b\u044e\u0431\u043e\u0439 \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u044b\u0439 \u0432\u0430\u043c\u0438 \u0434\u0435\u043d\u044c", "Apr\u00e8s $1 \u2013 nous livrerons votre commande demain ou \u00e0 la date de votre choix"], ["^\u05de\u05e9\u05dc\u05d5\u05d7 \u05d7\u05d9\u05e0\u05dd \u05d1\u05e7\u05e0\u05d9\u05d4 \u05de\u05e2\u05dc \u20aa(\\d+) ?:$", null, "Free delivery on orders over \u20aa$1:", "\u0411\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u0430\u044f \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u043f\u0440\u0438 \u0437\u0430\u043a\u0430\u0437\u0435 \u043e\u0442 \u20aa$1:", "Livraison offerte d\u00e8s \u20aa$1 d'achat :"], ["^(\\d) \u05db\u05d5\u05db\u05d1\u05d9\u05dd$", null, "$1 stars", "\u0417\u0432\u0451\u0437\u0434: $1", "$1 \u00e9toiles"], ["^(\\d+) \u05e9\u05d0\u05dc\u05d5\u05ea$", null, "$1 questions", "\u0412\u043e\u043f\u0440\u043e\u0441\u043e\u0432: $1", "$1 questions"], ["^\u05de\u05d0\u05ea (.+)$", null, "by $1", "\u043e\u0442 $1", "par $1"]];
+  function prep() {
+    var k0; for (k0 in XTRA) if (!D.exact[k0]) D.exact[k0] = XTRA[k0][LI];
+    XRUL.forEach(function (r) { try { RUL.push([new RegExp(r[0]), r[2 + LI], null]); } catch (e) { } });
+    var names = Object.keys(D.towns).sort(function (a, b) { return b.length - a.length; });
+    var alt = '(' + names.map(esc).join('|') + ')';
+    D.tpl.forEach(function (t) { TPL.push([new RegExp('^' + esc(t[0]).split('\\{T\\}').join(alt) + '$'), t[1]]); });
+    D.rules.forEach(function (r) { try { RUL.push([new RegExp(r[0]), r[1], r[2]]); } catch (e) { } });
+  }
+  function town(h, k) { var o = D.towns[h]; if (!o) return h; return k === 'L' ? (o.l || o.n) : k === 'A' ? (o.a || o.n) : o.n; }
+  var DAYF = [{ 'ב': 'on {d}', 'ל': 'for {d}' }, { 'ב': 'в {d}', 'ל': 'на {d}' }, { 'ב': '{d}', 'ל': 'pour {d}' }][LI];
+
+  function tr(s) { var r = tr0(s); return (typeof r === 'string' && r && r.indexOf('undefined') < 0) ? r : null; }
+  function tr0(s) {
+    var k = norm(s); if (!k || !HE.test(k)) return null;
+    if (OVR[k]) return OVR[k][LI];
+    var v = D.exact[k]; if (v) { hit(k); return v; }
+    if (D.towns[k]) return D.towns[k].n;
+    var m = k.match(/^(.+?)\s?\((\d+)\)$/); if (m && D.exact[m[1]]) return D.exact[m[1]] + ' (' + m[2] + ')';
+    var sp = k.match(/^(.+?) ([+\-]?[\d,.]+ ?\u20AA)$/); if (sp && (D.sizes[sp[1]] || D.exact[sp[1]])) return (D.sizes[sp[1]] || D.exact[sp[1]]) + ' ' + sp[2];
+    for (var i = 0; i < TPL.length; i++) { var mm = k.match(TPL[i][0]); if (mm) { var tw = mm.slice(1); return TPL[i][1].replace(/\{([NLA]?)(\d)\}/g, function (x, kk, n) { return town(tw[+n], kk); }); } }
+    for (var j = 0; j < RUL.length; j++) {
+      var r = RUL[j], g = k.match(r[0]); if (!g) continue;
+      switch (r[1]) {
+        case 'TOWN': if (D.towns[g[1]]) return r[2].replace(/\{([NLA]?)0\}/, function (x, kk) { return town(g[1], kk || 'N'); }); continue;
+        case 'TITLE': if (D.exact[g[1]]) return r[2].replace('{0}', D.exact[g[1]]); continue;
+        case 'LABEL': return r[2].replace('{0}', D.exact[g[1]] || g[1]);
+        case 'TOWNMSG': return r[2].replace('{0}', D.towns[g[1]] ? town(g[1], 'A') : g[1]);
+        case 'SIZE': return (D.exact['\u05D1\u05D7\u05E8 \u05D2\u05D5\u05D3\u05DC'] || 'Size') + ': ' + (D.sizes[g[1]] || g[1]);
+        case 'DAY': return DAYF[g[1]].replace('{d}', D.days[g[2]] || g[2]) + (g[3] || '');
+        default: return k.replace(r[0], r[1]);
+      }
+    }
+    return null;
+  }
+  function trMulti(s) { // multi-line text (cart notice box)
+    if (s.indexOf('\n') < 0) return tr(s);
+    var ch = false, out = s.split('\n').map(function (l) { var r = tr(l); if (r) { ch = true; return l.match(/^\s*/)[0] + r; } return l; });
+    return ch ? out.join('\n') : null;
+  }
+
+  /* ---------- DOM ---------- */
+  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1, OPTION: 1 };
+  var NOTR = '#hen-chat,.hc-leave,.hen-notr,[contenteditable],.FlipClockWrapper_285055 .title';
+  /* בלוקים: טקסט שמפוצל בין כמה צמתים (למשל <strong>כותרת –</strong> המשך) מתורגם כשלם */
+  var BLK = 'p,li,h1,h2,h3,h4,h5,h6,td,th,dt,dd,blockquote,figcaption,label,a,strong,b,em,span';
+  var BAD = /^(INPUT|SELECT|TEXTAREA|BUTTON|IMG|svg|IFRAME|UL|OL|DIV|P|TABLE|SCRIPT|STYLE)$/;
+  function btext(el) { var o = ''; for (var c = el.firstChild; c; c = c.nextSibling) { if (c.nodeType === 3) o += c.nodeValue; else if (c.nodeType === 1) o += (c.nodeName === 'BR' ? ' ' : btext(c)); } return o; }
+  function heCount(el) { var n = 0, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) if (HE.test(t.nodeValue)) n++; return n; }
+  function inlineOnly(el) { var all = el.getElementsByTagName('*'); for (var i = 0; i < all.length; i++) if (BAD.test(all[i].nodeName)) return false; return true; }
+  function setBlock(el, r) {
+    /* שומר קישורים/הדגשות: אלמנט פנימי שתרגומו מופיע בטקסט המתורגם נעטף מחדש באותו אלמנט */
+    var marks = [], used = [];
+    for (var c = el.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType !== 1 || c.nodeName === 'BR') continue;
+      var t = norm(btext(c)); if (!t) continue;
+      var tt = HE.test(t) ? (D.exact[t] || (D.towns[t] && D.towns[t].n) || null) : t;
+      if (tt && D.exact[t]) hit(t);
+      if (!tt) continue;
+      var from = 0, p = -1;
+      while ((p = r.indexOf(tt, from)) > -1) { var ok = true; for (var i = 0; i < used.length; i++) if (p < used[i][1] && p + tt.length > used[i][0]) { ok = false; break; } if (ok) break; from = p + 1; }
+      if (p > -1) { used.push([p, p + tt.length]); marks.push([p, tt, c]); }
+    }
+    if (!marks.length) {
+      var f = el.firstElementChild, lead = el.firstChild;
+      while (lead && lead.nodeType === 3 && !lead.nodeValue.trim()) lead = lead.nextSibling;
+      if (f && lead === f && /^(STRONG|B)$/.test(f.nodeName) && norm(f.textContent) !== norm(btext(el))) {
+        var m = r.match(/^(.+?\s*[\u2013\u2014\-:])\s+([\s\S]+)$/) || r.match(/^(.+?[.?!])\s+([\s\S]+)$/);
+        if (m) marks.push([0, m[1], f]);
+      }
+    }
+    el.setAttribute('data-hen-bd', '1');
+    if (!marks.length) { el.textContent = r; return; }
+    marks.sort(function (x, y) { return x[0] - y[0]; });
+    var frag = document.createDocumentFragment(), pos = 0;
+    marks.forEach(function (mk) {
+      if (mk[0] > pos) frag.appendChild(document.createTextNode(r.slice(pos, mk[0])));
+      var cl = mk[2]; cl.textContent = mk[1]; frag.appendChild(cl); pos = mk[0] + mk[1].length;
+    });
+    if (pos < r.length) frag.appendChild(document.createTextNode(r.slice(pos)));
+    while (el.firstChild) el.removeChild(el.firstChild); el.appendChild(frag);
+  }
+  function blocks(root) {
+    var list = root.matches && root.matches(BLK) ? [root] : [];
+    list = list.concat(Array.prototype.slice.call(root.querySelectorAll(BLK)));
+    list.forEach(function (el) {
+      if (el.__henB === EP || el.__henDone || !el.firstElementChild || el.closest(NOTR)) return;
+      var raw = btext(el); if (raw.length > 3000 || !HE.test(raw)) return;
+      var k = norm(raw), r = D.exact[k]; el.__henB = EP;
+      if (!r || !inlineOnly(el) || heCount(el) < 2) return;
+      hit(k);
+      el.__henDone = 1; setBlock(el, r);
+    });
+  }
+  /* קיצורים לטקסטים במקומות צרים: [סלקטור, תרגום מלא, קיצור] */
+  var SHORT = [['a.float_icon', '\u041F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0435 \u043D\u0430\u0431\u043E\u0440\u044B', '\u041D\u0430\u0431\u043E\u0440\u044B'], ['.fixed_buy_now', 'Ajouter au panier', 'Au panier']];
+  var BDOK = /^(BR|B|STRONG|I|EM|SMALL|SUP|SUB|U|SPAN)$/;
+  function bd(p) { if (!p || p.nodeType !== 1 || p.closest('#hen-menu')) return; for (var i = 0; i < p.children.length; i++) if (!BDOK.test(p.children[i].nodeName)) return; p.setAttribute('data-hen-bd', '1'); }
+  function walk(root) {
+    if (!root || !root.querySelectorAll || (root.closest && root.closest(NOTR))) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.item_desc'), function (el) { if (el.__henDone || el.__hen === EP) return; var r = D.addons[norm(el.textContent)]; if (r) { el.textContent = r; el.__henDone = 1; } el.__hen = EP; el.__henB = EP; });
+    try { blocks(root); } catch (e) { }
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; return (!p || SKIP[p.nodeName] || (p.closest && p.closest(NOTR))) ? 2 : 1; } });
+    var n, list = []; while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (t) {
+      if ((t.__hen === t.nodeValue && t.__henE === EP) || !HE.test(t.nodeValue)) return;
+      var nk = norm(t.nodeValue), pa = t.parentNode;
+      var r = (NAV[nk] && pa.closest && pa.closest(NAVSEL)) ? NAV[nk][LI] : trMulti(t.nodeValue);
+      if (r && pa.closest) for (var si = 0; si < SHORT.length; si++) if (SHORT[si][1] === r && pa.closest(SHORT[si][0])) { r = SHORT[si][2]; break; }
+      if (r) { t.nodeValue = t.nodeValue.match(/^\s*/)[0] + r.replace(/^\s+/, '') + t.nodeValue.match(/\s*$/)[0]; bd(pa); }
+      else if (REC && nk.length > 1) { var bl = pa.closest && pa.closest(BLK); REC.m[nk] = bl ? norm(btext(bl)).slice(0, 300) : 1; }
+      t.__hen = t.nodeValue; t.__henE = EP;
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('[placeholder],[title],[alt],[aria-label],input[type=submit],input[type=button],option'), function (el) {
+      if (el.closest(NOTR)) return;
+      ['placeholder', 'title', 'alt', 'aria-label'].forEach(function (a) { var v = el.getAttribute(a); if (v && HE.test(v)) { var r = tr(v); if (r) el.setAttribute(a, r); else if (REC) REC.m['@' + a + ':' + norm(v)] = 1; } });
+      if ((el.type === 'submit' || el.type === 'button') && HE.test(el.value)) { var r2 = tr(el.value); if (r2) el.value = r2; }
+      if (el.tagName === 'OPTION' && HE.test(el.textContent)) { if (!el.hasAttribute('value')) el.setAttribute('value', el.textContent); var r3 = tr(el.textContent); if (r3) el.textContent = r3; }
+    });
+    timer();
+  }
+  var lastTT = null;
+  function timer() { // overlay – original text stays in DOM (290630 reads it)
+    var t = document.querySelector('.FlipClockWrapper_285055 .title'); if (!t) return;
+    var o = t.parentNode.querySelector('.hen-tt');
+    if (o && lastTT === t.innerHTML) return;
+    lastTT = t.innerHTML;
+    var c = t.cloneNode(true), ch = false, w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { if (!HE.test(n.nodeValue)) continue; var r = trMulti(n.nodeValue); if (r) { n.nodeValue = n.nodeValue.match(/^\s*/)[0] + r.replace(/^\s+/, '') + n.nodeValue.match(/\s*$/)[0]; ch = true; bd(n.parentNode); } }
+    if (!ch) { if (o) o.remove(); t.style.removeProperty('display'); return; }
+    c.className = t.className + ' hen-tt hen-notr'; c.setAttribute('data-hen-bd', '1');
+    if (o) o.parentNode.replaceChild(c, o); else t.parentNode.insertBefore(c, t.nextSibling);
+    t.style.display = 'none';
+  }
+
+
+  /* ---------- confirm() texts (304683) ---------- */
+  var oc = window.confirm;
+  window.confirm = function (msg) { try { if (D && HE.test(msg)) { var r = trMulti(String(msg)); if (r) msg = r; } } catch (e) { } return oc.call(window, msg); };
+
+  /* ---------- city field: foreign names -> Hebrew value ---------- */
+  function cityHelper() {
+    var inp = document.getElementById('additional_input152515'); if (!inp || inp.__henCity) return; inp.__henCity = 1;
+    var box = document.createElement('div'); box.className = 'hen-city-sug hen-notr';
+    box.style.cssText = 'display:none;position:absolute;z-index:50;left:0;right:0;background:#fff;border:1px solid #D4D7DA;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);direction:ltr;text-align:left;max-height:220px;overflow:auto';
+    (inp.parentNode || document.body).appendChild(box);
+    function list() { var o = document.querySelectorAll('#cityname option'), a = []; for (var i = 0; i < o.length; i++) { var he = o[i].value || o[i].textContent; if (he) a.push(he); } return a; }
+    function foreign(he) { var base = he.replace(/\s*\(.*\)\s*$/, ''), t = D.towns[base]; var f = t ? t.n : null; var m = he.match(/\((.+)\)\s*$/); if (f && m && D.towns[m[1]]) f += ' (' + D.towns[m[1]].n + ')'; return f || tr(he); }
+    function lc(s) { return String(s || '').toLowerCase().replace(/[\s\-'’]/g, ''); }
+    inp.addEventListener('input', function () {
+      var v = inp.value.trim(); box.innerHTML = ''; if (!v || HE.test(v)) { box.style.display = 'none'; return; }
+      var q = lc(v), hits = list().map(function (he) { return [he, foreign(he)]; }).filter(function (p) { return p[1] && lc(p[1]).indexOf(q) > -1; }).slice(0, 8);
+      hits.forEach(function (p) { var d = document.createElement('div'); d.textContent = p[1]; d.style.cssText = 'padding:9px 12px;cursor:pointer;font-size:14px'; d.addEventListener('mousedown', function (e) { e.preventDefault(); inp.value = p[0]; if (window.jQuery) jQuery(inp).trigger('input').trigger('change'); else inp.dispatchEvent(new Event('change', { bubbles: true })); box.style.display = 'none'; note(); }); box.appendChild(d); });
+      box.style.display = hits.length ? 'block' : 'none';
+    });
+    inp.addEventListener('blur', function () { setTimeout(function () { box.style.display = 'none'; }, 200); });
+    function note() { var p = inp.parentNode, s = p.querySelector('.hen-city-note'); var f = HE.test(inp.value) ? foreign(inp.value.trim()) : null; if (!f) { if (s) s.remove(); return; } if (!s) { s = document.createElement('div'); s.className = 'hen-city-note hen-notr'; s.style.cssText = 'font-size:12px;color:#888;margin-top:4px;direction:ltr;text-align:left'; p.appendChild(s); } s.textContent = f; }
+    inp.addEventListener('change', note); note();
+  }
+
+  /* ---------- language switcher + one-time banner ---------- */
+  function setLang(l) { ls('hen_lang', l); var u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.toString()); }
+  function ui() {
+    var css = document.createElement('style');
+    css.textContent =
+      '#hen-lbtn{position:absolute;z-index:9000;top:3px;height:23px;padding:0 10px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:transparent;color:#fff;font:600 12px/21px Arial,sans-serif;direction:ltr;cursor:pointer;white-space:nowrap}' +
+      '#hen-lbtn:hover{background:rgba(255,255,255,.15)}' +
+      '#hen-globe{display:none;position:absolute;z-index:2147483000;top:1px;left:4px;width:28px;height:28px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:transparent;font-size:14px;line-height:22px;padding:0;margin:0;cursor:pointer}#hen-globe.hen-fx{position:fixed;z-index:9990}' +
+      '#hen-menu{position:fixed;z-index:2147483001;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:6px;display:none;flex-direction:column;min-width:150px}' +
+      '#hen-menu a{padding:11px 14px;font:15px Arial,sans-serif;color:#222!important;text-decoration:none;direction:ltr;text-align:left;cursor:pointer;border-radius:6px}#hen-menu a:hover{background:#f6f6f6}#hen-menu a.on{font-weight:700;color:#E6007E!important}' +
+      '@media(max-width:767px){#hen-globe{display:block}#hen-lbtn{display:none}}' +
+      '#hen-banner{position:fixed;z-index:9992;bottom:16px;left:16px;right:16px;max-width:460px;margin:auto;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:14px 16px;font:15px/1.4 Arial,sans-serif;direction:ltr;text-align:left;display:flex;gap:10px;align-items:center;flex-wrap:wrap}' +
+      '#hen-banner button{border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}#hen-banner .y{background:#E6007E;color:#fff}#hen-banner .n{background:#f1f1f1;color:#333}' +
+      '@media(min-width:768px){html[data-hen-lang] .element_general_prime_categories ul.store_categories > li > a{font-size:16px!important;padding-left:10px!important;white-space:nowrap}}' +
+      'html[data-hen-lang] a.float_icon p{font-size:10.5px!important;line-height:1.15!important;overflow-wrap:anywhere}' +
+      'html[data-hen-lang] .checkout_count .count-price-wrapper{direction:ltr}' +
+      'html[data-hen-lang] .upgrade_topic_title{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:15px!important}' +
+      'html[data-hen-lang] .fixed_buy_now a.commit_to_real{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      'html[data-hen-lang] td.title{overflow:visible!important}html[data-hen-lang] td.title a{line-height:1.3!important}' +
+      'html[data-hen-lang] [data-hen-bd]{unicode-bidi:plaintext}';
+    document.head.appendChild(css);
+    var m = document.createElement('div'); m.id = 'hen-menu'; m.className = 'hen-notr';
+    Object.keys(NAMES).forEach(function (l) { var a = document.createElement('a'); a.textContent = NAMES[l]; a.setAttribute('lang', l); a.href = '#'; if (l === lang) a.className = 'on'; a.addEventListener('click', function (e) { e.preventDefault(); setLang(l); }); m.appendChild(a); });
+    document.body.appendChild(m);
+    function openAt(el) { var r = el.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.left, innerWidth - 170)) + 'px'; m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; }
+    document.addEventListener('click', function () { m.style.display = 'none'; });
+    /* מחשב: כפתור קטן בפס העליון, אחרי מספר הטלפון */
+    var lb = document.createElement('button'); lb.id = 'hen-lbtn'; lb.type = 'button'; lb.className = 'hen-notr';
+    lb.textContent = '\uD83C\uDF10 ' + NAMES[lang] + ' \u25BE';
+    lb.addEventListener('click', function (e) { e.stopPropagation(); openAt(lb); });
+    var tries = 0;
+    var pos = function () {
+      var w = document.querySelector('.wrap_left_elements');
+      if (!w) { lb.style.display = 'none'; return false; }
+      if (!lb.isConnected) document.body.appendChild(lb);
+      var r = w.getBoundingClientRect(); lb.style.removeProperty('display');
+      lb.style.left = (r.right + 10 + scrollX) + 'px'; lb.style.top = (r.top + 3 + scrollY) + 'px'; return true;
+    };
+    (function wait() { pos(); if (++tries < 40) setTimeout(wait, 250); })(); // עד 10 שניות – הפס העליון נבנה מאוחר בחלק מהדפים
+    window.addEventListener('resize', pos); window.addEventListener('load', pos);
+    /* נייד: גלובוס ליד העגלה */
+    var g = document.createElement('button'); g.id = 'hen-globe'; g.type = 'button'; g.className = 'hen-notr'; g.setAttribute('aria-label', 'Language'); g.textContent = '\uD83C\uDF10';
+    g.addEventListener('click', function (e) { e.stopPropagation(); openAt(g); });
+    g.addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); openAt(g); });
+    var hb = document.getElementById('bg_header');
+    if (hb && getComputedStyle(hb).position !== 'static') hb.appendChild(g); else { g.className += ' hen-fx'; document.body.appendChild(g); }
+    /* אם הפינה תפוסה (קישור/כפתור) – עוברים לפינה הימנית */
+    function free() { var r = g.getBoundingClientRect(); if (!r.width) return true; g.style.visibility = 'hidden'; var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); g.style.visibility = ''; return !(e && e.closest && e.closest('a,button,input,select,img,svg')); }
+    function spot() { if (getComputedStyle(g).display === 'none') return; g.style.left = '6px'; g.style.right = 'auto'; if (free()) return; g.style.left = 'auto'; g.style.right = '6px'; if (free()) return; g.style.left = '6px'; g.style.right = 'auto'; }
+    setTimeout(spot, 300); window.addEventListener('load', spot); window.addEventListener('resize', spot);
+    /* הודעה חד-פעמית לגולש שהדפדפן שלו באנגלית/רוסית/צרפתית */
+    var bl = (navigator.language || '').slice(0, 2).toLowerCase();
+    var MSG = { en: ['This site is also available in English', 'Switch to English', 'No thanks'], ru: ['\u042D\u0442\u043E\u0442 \u0441\u0430\u0439\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0438 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u044F\u0437\u044B\u043A\u0435', '\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u0438\u0439', '\u041D\u0435\u0442, \u0441\u043F\u0430\u0441\u0438\u0431\u043E'], fr: ['Ce site est aussi disponible en fran\u00E7ais', 'Passer en fran\u00E7ais', 'Non merci'] };
+    if (lang === 'he' && MSG[bl] && !ls('hen_lang_banner')) {
+      var b = document.createElement('div'); b.id = 'hen-banner'; b.className = 'hen-notr';
+      var sp = document.createElement('span'); sp.style.flex = '1 1 200px'; sp.textContent = MSG[bl][0];
+      var y = document.createElement('button'); y.className = 'y'; y.textContent = MSG[bl][1];
+      var n = document.createElement('button'); n.className = 'n'; n.textContent = MSG[bl][2];
+      y.addEventListener('click', function () { ls('hen_lang_banner', '1'); setLang(bl); });
+      n.addEventListener('click', function () { ls('hen_lang_banner', '1'); b.remove(); });
+      b.appendChild(sp); b.appendChild(y); b.appendChild(n); document.body.appendChild(b);
+    }
+  }
+
+  var T0 = (window.performance && performance.now) ? performance.now() : 0;
+  function ms() { return Math.round(((window.performance && performance.now) ? performance.now() : 0) - T0); }
+  window.__henT = {};                 // מדידת זמנים לבדיקה: dict = המילון הגיע, done = הדף תורגם, all = המילון המלא הגיע
+  function rewalk() { EP++; try { walk(document.body); var tt = tr(document.title); if (tt) document.title = tt; } catch (e) { } }
+  function start() {
+    try { ui(); } catch (e) { }
+    if (lang === 'he' || !D) return;
+    document.documentElement.setAttribute('data-hen-lang', lang);
+    document.documentElement.setAttribute('lang', lang);
+    try { walk(document.body); var tt = tr(document.title); if (tt) document.title = tt; cityHelper(); } catch (e) { }
+    window.__henT.done = ms();
+    var busy = false, pend = [];
+    new MutationObserver(function (mus) {
+      mus.forEach(function (mu) { if (mu.type === 'characterData') { if (mu.target.parentNode) pend.push(mu.target.parentNode); } else mu.addedNodes.forEach(function (n) { pend.push(n.nodeType === 1 ? n : n.parentNode); }); });
+      if (busy) return; busy = true;
+      requestAnimationFrame(function () { var a = pend; pend = []; busy = false; a.forEach(function (n) { try { if (n && n.isConnected) walk(n); } catch (e) { } }); try { cityHelper(); } catch (e) { } });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---------- loading: core + this page first, everything else in the background ---------- */
+  function getJSON(f) {
+    return fetch(BASE + lang + '/' + f, { mode: 'cors', credentials: 'omit' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+  }
+  function domReady(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
+  function load() {
+    if (lang === 'he' || !window.fetch || !window.Promise) { lang = 'he'; return domReady(start); }
+    var core = getJSON('core.json');
+    /* בסריקה: המילון המלא מראש, כדי שהרישום יהיה שלם */
+    var page = REC ? getJSON('all.json') : CFG.k ? getJSON('p/' + CFG.k + '.json').catch(function () { return null; }) : Promise.resolve(null);
+    Promise.all([core, page]).then(function (r) {
+      D = r[0]; D.exact = D.exact || {}; addExact(r[1]); prep(); window.__henT.dict = ms();
+      domReady(function () {
+        start();
+        /* המילון המלא – ברקע, אחרי שהדף כבר מתורגם; לדפים הבאים הוא כבר יהיה במטמון הדפדפן */
+        var go = function () {
+          if (REC) return;
+          getJSON('all.json').then(function (a) { window.__henT.all = ms(); if (addExact(a)) rewalk(); }).catch(function () { });
+        };
+        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
+      });
+    }).catch(function () { lang = 'he'; domReady(start); }); // אין חיבור לקבצים – האתר נשאר בעברית, בלי תקלה
+  }
+  load();
+  } catch (e) { }
+})();

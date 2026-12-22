@@ -1,0 +1,38 @@
+<script>
+/* HEN-LANG v2 loader | תרגום האתר (EN/RU/FR) – תוסף חיצוני
+   - כל הקוד והמילונים יושבים בשרת קבצים חיצוני (jsDelivr מתוך GitHub). כאן רק טוען קטן.
+   - מצב בדיקה: פועל רק למי שנכנס פעם אחת עם ?henlang=test (כיבוי: ?henlang=off). LIVE=1 = לכל הגולשים.
+   - שפה: ?lang=en|ru|fr|he (נשמר בדפדפן).
+   - ביטול מיידי: להסיר "פעיל" ולשמור. אם השרת החיצוני לא זמין – האתר פשוט נשאר בעברית. */
+(function () {
+  try {
+    var LIVE = 0;
+    var REPO = '__REPO__', V = '__VER__';
+    var BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + V + '/';
+    var L = window.localStorage, s = location.search;
+    if (/[?&]henlang=test/.test(s)) L.setItem('hen_lang_test', '1');
+    if (/[?&]henlang=off/.test(s)) { L.removeItem('hen_lang_test'); L.removeItem('hen_lang'); }
+    if (!LIVE && L.getItem('hen_lang_test') !== '1') return;
+    var m = s.match(/[?&]lang=(en|ru|fr|he)\b/);
+    if (m) L.setItem('hen_lang', m[1]);
+    var lang = L.getItem('hen_lang') || 'he';
+    /* מפתח הדף: מוצר i<id>, קטגוריה c<id>, דף תוכן p<id>, דף הבית home, אחרת שם הדף */
+    var p = decodeURIComponent(location.pathname), k;
+    if ((k = p.match(/^\/items\/(\d+)/))) k = 'i' + k[1];
+    else if ((k = p.match(/^\/pages\/(\d+)/))) k = 'p' + k[1];
+    else if ((k = p.match(/^\/(\d+)(-|$)/))) k = 'c' + k[1];
+    else if (p === '/' || p === '') k = 'home';
+    else k = (p.split('/')[1] || '').replace(/[^a-z0-9_]/gi, '').slice(0, 40) || null;
+    window.__henCfg = { d: BASE + 'd/', k: k, v: V };
+    var h = document.head || document.documentElement;
+    if (lang === 'en' || lang === 'ru' || lang === 'fr') {
+      /* מתחילים להוריד את המילון של הדף מיד, במקביל לטעינת הדף */
+      ['core.json', k ? 'p/' + k + '.json' : ''].forEach(function (f) {
+        if (!f) return; var l = document.createElement('link');
+        l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = BASE + 'd/' + lang + '/' + f; h.appendChild(l);
+      });
+    }
+    var e = document.createElement('script'); e.src = BASE + 'engine.min.js'; e.async = true; h.appendChild(e);
+  } catch (x) { }
+})();
+</script>
