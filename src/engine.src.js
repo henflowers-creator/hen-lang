@@ -377,6 +377,9 @@
       '@media(max-width:767px){html[data-hen-lang] .fixed_buy_now a.commit_to_real{width:150px!important;max-width:150px!important;min-width:0!important}}' + /* כפתור "הוספה לעגלה" צר יותר – כדי שהוואטסאפ לא ייכנס מתחתיו */
       'html[data-hen-lang] .custom-contact-bar>div{font-size:11.5px!important;line-height:14px!important;max-width:96px!important;white-space:normal!important}' + /* פס תחתון בנייד: "לכל שאלה" בשפות הזרות ארוך יותר – לא לדחוף את הוואטסאפ מתחת לכפתור */
       'html[data-hen-lang] .eapps-widget-toolbar{max-width:100%!important;overflow:hidden!important}' +
+      'html[data-hen-lang] #main_cart tr.analytics4_add_remove td.upgrades{padding-bottom:24px!important}' + /* עגלה: שורת תוספת ארוכה (Бесплатная доставка) יורדת לשורה – לא לעלות על המחיר */
+      'html[data-hen-lang] a.payment_by_card_button{font-size:12.5px!important;line-height:14px!important;display:flex!important;align-items:center;justify-content:center;text-align:center}' + /* כפתור תשלום באשראי: 2 שורות במקום 3 חתוכות */
+      'html[data-hen-lang] input[type=text],html[data-hen-lang] input[type=email],html[data-hen-lang] input[type=tel],html[data-hen-lang] input:not([type]),html[data-hen-lang] textarea{unicode-bidi:plaintext}' + /* שדות טופס: כיוון לפי הטקסט המוקלד (! בסוף השורה) */
       'html[data-hen-lang] .owl-item em.item a > b{font-size:12.5px!important;line-height:17px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
     document.head.appendChild(css);
     var m = document.createElement('div'); m.id = 'hen-menu'; m.className = 'hen-notr'; MENU = m;
