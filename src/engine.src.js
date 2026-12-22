@@ -158,7 +158,11 @@
   };
   var SHORT = [['a.float_icon', '\u041F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0435 \u043D\u0430\u0431\u043E\u0440\u044B', '\u041D\u0430\u0431\u043E\u0440\u044B'], ['.fixed_buy_now', 'Ajouter au panier', 'Au panier']];
   var BDOK = /^(BR|B|STRONG|I|EM|SMALL|SUP|SUB|U|SPAN)$/;
-  function bd(p) { if (!p || p.nodeType !== 1 || p.closest('#hen-menu')) return; for (var i = 0; i < p.children.length; i++) if (!BDOK.test(p.children[i].nodeName)) return; p.setAttribute('data-hen-bd', '1'); }
+  function bd(p) {
+    if (!p || p.nodeType !== 1 || p.closest('#hen-menu')) return; for (var i = 0; i < p.children.length; i++) if (!BDOK.test(p.children[i].nodeName)) return; p.setAttribute('data-hen-bd', '1');
+    /* כותרת/פסקה שכל התוכן שלה הוא הטקסט המתורגם (למשל <h2><strong>…</strong></h2>) – גם היא מיושרת לפי השפה */
+    var q = p.parentElement; if (q && /^(H[1-6]|P|LI|TD|DT|DD)$/.test(q.nodeName) && norm(q.textContent) === norm(p.textContent)) q.setAttribute('data-hen-bd', '1');
+  }
   function walk(root) {
     if (!root || !root.querySelectorAll || (root.closest && root.closest(NOTR))) return;
     Array.prototype.forEach.call(root.querySelectorAll('.item_desc'), function (el) { if (el.__henDone || el.__hen === EP) return; var r = D.addons[norm(el.textContent)]; if (r) { el.textContent = r; el.__henDone = 1; } el.__hen = EP; el.__henB = EP; });
