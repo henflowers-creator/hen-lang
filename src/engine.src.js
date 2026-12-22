@@ -399,11 +399,13 @@
     return fetch(BASE + lang + '/' + f, { mode: 'cors', credentials: 'same-origin' }) /* תואם ל-preload של הטוען (crossorigin=anonymous) – בלי הורדה כפולה */.then(function (r) { if (!r.ok) throw r.status; return r.json(); });
   }
   function domReady(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
+  var DC = {}; /* מילונים שכבר נטענו – נשמרים בזיכרון, כך שחזרה לשפה קודמת מיידית */
   function fetchDict() {
+    if (DC[lang]) { D = DC[lang]; prep(); return Promise.resolve(); }
     var L0 = lang, core = getJSON('core.json');
     /* בסריקה: המילון המלא מראש, כדי שהרישום יהיה שלם */
     var page = REC ? getJSON('all.json') : CFG.k ? getJSON('p/' + CFG.k + '.json').catch(function () { return null; }) : Promise.resolve(null);
-    return Promise.all([core, page]).then(function (r) { if (L0 !== lang) throw 0; D = r[0]; D.exact = D.exact || {}; addExact(r[1]); prep(); window.__henT.dict = ms(); });
+    return Promise.all([core, page]).then(function (r) { if (L0 !== lang) throw 0; D = r[0]; D.exact = D.exact || {}; addExact(r[1]); prep(); DC[lang] = D; window.__henT.dict = ms(); });
   }
   function bgAll() {
     /* המילון המלא – ברקע, אחרי שהדף כבר מתורגם; לדפים הבאים הוא כבר יהיה במטמון הדפדפן */
