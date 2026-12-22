@@ -372,8 +372,23 @@
     var hb = document.getElementById('bg_header');
     if (hb && getComputedStyle(hb).position !== 'static') hb.appendChild(g); else { g.className += ' hen-fx'; document.body.appendChild(g); }
     /* הגלובוס קבוע בפינה השמאלית של הפס השחור – לא זז ולא מכסה טקסט; תפריט/עגלה פתוחים מכסים אותו */
+    /* פינה שמאלית קודם; רק אם יש שם קישור/כפתור/תמונה (פריסת מחשב צרה – העגלה) – אחרי מספר הטלפון, ואחרון – פינה ימנית */
+    function free() {
+      var r = g.getBoundingClientRect(); if (!r.width) return true; g.style.visibility = 'hidden';
+      var ok = [r.left + 2, r.left + r.width / 2, r.right - 2].every(function (x) { var e = document.elementFromPoint(x, r.top + r.height / 2); return !(e && e.closest && e.closest('a,button,input,select,img,svg')); });
+      g.style.visibility = ''; return ok;
+    }
+    function spot() {
+      if (getComputedStyle(g).display === 'none') return;
+      var hb1 = g.parentNode, cands = [['l', 6]];
+      var tel = hb1 && hb1.querySelector && hb1.querySelector('a[href^="tel:"]');
+      if (tel && tel.getBoundingClientRect().width) { var tr1 = tel.getBoundingClientRect(), hr = hb1.getBoundingClientRect(); cands.push(['l', Math.round(tr1.right - hr.left + 8)]); }
+      cands.push(['r', 6]);
+      for (var i = 0; i < cands.length; i++) { var c = cands[i]; g.style.left = c[0] === 'l' ? c[1] + 'px' : 'auto'; g.style.right = c[0] === 'r' ? c[1] + 'px' : 'auto'; if (free()) return; }
+      g.style.left = '6px'; g.style.right = 'auto';
+    }
     function lift() { var r = g.getBoundingClientRect(); if (!r.width) return; var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (e && e !== g && !g.contains(e)) g.style.zIndex = '9990'; } /* רק אם משהו קבוע בדף מסתיר אותו מיד בטעינה */
-    setTimeout(lift, 400); setTimeout(lift, 1600);
+    setTimeout(function () { spot(); lift(); }, 300); setTimeout(function () { spot(); lift(); }, 1500); window.addEventListener('load', spot);
     if (/[?&]hendiag=1/.test(location.search)) ls('hen_diag', '1'); else if (/[?&]hendiag=0/.test(location.search)) ls('hen_diag', null);
     if (ls('hen_diag') === '1') diag();
     /* הודעה חד-פעמית לגולש שהדפדפן שלו באנגלית/רוסית/צרפתית */
