@@ -33,6 +33,10 @@
     window.__henCfg = { d: BASE + 'd/', k: k, v: V };
     var h = document.head || document.documentElement;
     if (lang === 'en' || lang === 'ru' || lang === 'fr') {
+      /* בלי הבזק עברית: הדף שקוף עד שהתרגום מוכן (המנוע מסיר), ולכל היותר שנייה אחת */
+      var de = document.documentElement, st = document.createElement('style');
+      st.textContent = 'html.hen-wait body{opacity:0!important}'; h.appendChild(st);
+      de.classList.add('hen-wait'); setTimeout(function () { de.classList.remove('hen-wait'); }, 1000);
       /* מתחילים להוריד את המילון של הדף מיד, במקביל לטעינת הדף */
       ['core.json', k ? 'p/' + k + '.json' : ''].forEach(function (f) {
         if (!f) return; var l = document.createElement('link');

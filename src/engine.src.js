@@ -41,6 +41,28 @@
        p/<מפתח-דף>.json – {exact}: הטקסטים של הדף הספציפי (מוצר / קטגוריה / דף תוכן)
        all.json – {exact}: כל הטקסטים, נטען ברקע אחרי שהדף כבר מתורגם (ונשמר במטמון הדפדפן) */
   var D = null, TPL = [], RUL = [], EP = 1;
+  /* יומן מקור: לכל טקסט/מאפיין/בלוק שתורגם נשמר המקור העברי – כך מחליפים שפה במקום, בלי טעינה מחדש */
+  var REG = [], PAUSE = false;
+  function keepText(t) { if (t.__heo === undefined) { t.__heo = t.nodeValue; REG.push(t); } }
+  function keepAttr(el, a, v) { if (!el.__hea) { el.__hea = {}; REG.push(el); } if (!(a in el.__hea)) el.__hea[a] = v; }
+  function origClone(n) {
+    if (n.nodeType === 3) return document.createTextNode(n.__heo !== undefined ? n.__heo : n.nodeValue);
+    var c = n.cloneNode(false); if (n.__hea) for (var a in n.__hea) { if (a === '#text') continue; if (a === '#value') c.value = n.__hea[a]; else c.setAttribute(a, n.__hea[a]); }
+    if (n.__hea && '#text' in n.__hea) { c.textContent = n.__hea['#text']; return c; }
+    for (var ch = n.firstChild; ch; ch = ch.nextSibling) c.appendChild(origClone(ch)); return c;
+  }
+  function keepBlock(el) { if (!el.__heb) { el.__heb = Array.prototype.map.call(el.childNodes, origClone); REG.push(el); } }
+  function restoreAll() {
+    for (var i = REG.length - 1; i >= 0; i--) {
+      var n = REG[i];
+      if (n.nodeType === 3) { if (n.__heo !== undefined) { n.nodeValue = n.__heo; delete n.__heo; } continue; }
+      if (n.__heb) { while (n.firstChild) n.removeChild(n.firstChild); n.__heb.forEach(function (c) { n.appendChild(c); }); delete n.__heb; }
+      if (n.__hea) { for (var a in n.__hea) { if (a === '#text') n.textContent = n.__hea[a]; else if (a === '#value') n.value = n.__hea[a]; else n.setAttribute(a, n.__hea[a]); } delete n.__hea; }
+      delete n.__henDone; n.__hen = 0; n.__henB = 0;
+    }
+    REG = [];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hen-bd]'), function (e) { e.removeAttribute('data-hen-bd'); });
+  }
   /* מצב תיעוד לסריקה בלבד (hen_rec=1 בדפדפן הבודק): אילו טקסטים תורגמו בדף ואילו חסרים */
   var REC = ls('hen_rec') === '1' ? (window.__henRec = { h: {}, m: {} }) : null;
   function hit(k) { if (REC) REC.h[k] = 1; }
@@ -58,7 +80,7 @@
     D.rules.forEach(function (r) { try { RUL.push([new RegExp(r[0]), r[1], r[2]]); } catch (e) { } });
   }
   function town(h, k) { var o = D.towns[h]; if (!o) return h; return k === 'L' ? (o.l || o.n) : k === 'A' ? (o.a || o.n) : o.n; }
-  var DAYF = [{ 'ב': 'on {d}', 'ל': 'for {d}' }, { 'ב': 'в {d}', 'ל': 'на {d}' }, { 'ב': '{d}', 'ל': 'pour {d}' }][LI];
+  var DAYFS = [{ 'ב': 'on {d}', 'ל': 'for {d}' }, { 'ב': 'в {d}', 'ל': 'на {d}' }, { 'ב': '{d}', 'ל': 'pour {d}' }];
 
   function tr(s) { var r = tr0(s); return (typeof r === 'string' && r && r.indexOf('undefined') < 0) ? r : null; }
   function tr0(s) {
@@ -78,7 +100,7 @@
         case 'TOWNMSG': return r[2].replace('{0}', D.towns[g[1]] ? town(g[1], 'A') : g[1]);
         case 'SIZE': return (D.exact['\u05D1\u05D7\u05E8 \u05D2\u05D5\u05D3\u05DC'] || 'Size') + ': ' + (D.sizes[g[1]] || g[1]);
         case 'DAYNAME': return r[2].replace('{0}', D.days[g[1]] || g[1]);
-        case 'DAY': return DAYF[g[1]].replace('{d}', D.days[g[2]] || g[2]) + (g[3] || '');
+        case 'DAY': return DAYFS[LI][g[1]].replace('{d}', D.days[g[2]] || g[2]) + (g[3] || '');
         default: return k.replace(r[0], r[1]);
       }
     }
@@ -146,7 +168,7 @@
       }
       if (!r || !inlineOnly(el) || heCount(el) < 2) return;
       hit(k);
-      el.__henDone = 1; setBlock(el, r);
+      el.__henDone = 1; keepBlock(el); setBlock(el, r);
     });
   }
   /* קיצורים לטקסטים במקומות צרים: [סלקטור, תרגום מלא, קיצור] */
@@ -165,7 +187,7 @@
   }
   function walk(root) {
     if (!root || !root.querySelectorAll || (root.closest && root.closest(NOTR))) return;
-    Array.prototype.forEach.call(root.querySelectorAll('.item_desc'), function (el) { if (el.__henDone || el.__hen === EP) return; var r = D.addons[norm(el.textContent)]; if (r) { el.textContent = r; el.__henDone = 1; } el.__hen = EP; el.__henB = EP; });
+    Array.prototype.forEach.call(root.querySelectorAll('.item_desc'), function (el) { if (el.__henDone || el.__hen === EP) return; var r = D.addons[norm(el.textContent)]; if (r) { keepAttr(el, '#text', el.textContent); el.textContent = r; el.__henDone = 1; } el.__hen = EP; el.__henB = EP; });
     try { blocks(root); } catch (e) { }
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; return (!p || SKIP[p.nodeName] || p === document.body || (p.nodeName === 'LABEL' && /\bchoose_size\b/.test(p.className)) || (p.closest && p.closest(NOTR))) ? 2 : 1; } });
     var n, list = []; while ((n = w.nextNode())) list.push(n);
@@ -174,15 +196,15 @@
       var nk = norm(t.nodeValue), pa = t.parentNode;
       var r = (NAV[nk] && pa.closest && pa.closest(NAVSEL)) ? NAV[nk][LI] : (TOPIC[nk] && pa.closest && pa.closest('.upgrade_topic_title,.friend_item_option_carousel h3')) ? TOPIC[nk][LI] : trMulti(t.nodeValue);
       if (r && pa.closest) for (var si = 0; si < SHORT.length; si++) if (SHORT[si][1] === r && pa.closest(SHORT[si][0])) { r = SHORT[si][2]; break; }
-      if (r) { t.nodeValue = t.nodeValue.match(/^\s*/)[0] + r.replace(/^\s+/, '') + t.nodeValue.match(/\s*$/)[0]; bd(pa); }
+      if (r) { keepText(t); t.nodeValue = t.nodeValue.match(/^\s*/)[0] + r.replace(/^\s+/, '') + t.nodeValue.match(/\s*$/)[0]; bd(pa); }
       else if (REC && nk.length > 1) { var inb = false; for (var an2 = pa; an2; an2 = an2.parentElement) if (an2.__henRB) { inb = true; break; } if (!inb) REC.m[nk] = 1; }
       t.__hen = t.nodeValue; t.__henE = EP;
     });
     Array.prototype.forEach.call(root.querySelectorAll('[placeholder],[title],[alt],[aria-label],input[type=submit],input[type=button],option'), function (el) {
       if (el.closest(NOTR)) return;
-      ['placeholder', 'title', 'alt', 'aria-label'].forEach(function (a) { var v = el.getAttribute(a); if (v && HE.test(v)) { var r = tr(v); if (r) el.setAttribute(a, r); else if (REC) REC.m['@' + a + ':' + norm(v)] = 1; } });
-      if ((el.type === 'submit' || el.type === 'button') && HE.test(el.value)) { var r2 = tr(el.value); if (r2) el.value = r2; }
-      if (el.tagName === 'OPTION' && HE.test(el.textContent)) { if (!el.hasAttribute('value')) el.setAttribute('value', el.textContent); var r3 = tr(el.textContent); if (r3) el.textContent = r3; }
+      ['placeholder', 'title', 'alt', 'aria-label'].forEach(function (a) { var v = el.getAttribute(a); if (v && HE.test(v)) { var r = tr(v); if (r) { keepAttr(el, a, v); el.setAttribute(a, r); } else if (REC) REC.m['@' + a + ':' + norm(v)] = 1; } });
+      if ((el.type === 'submit' || el.type === 'button') && HE.test(el.value)) { var r2 = tr(el.value); if (r2) { keepAttr(el, '#value', el.value); el.value = r2; } }
+      if (el.tagName === 'OPTION' && HE.test(el.textContent)) { if (!el.hasAttribute('value')) el.setAttribute('value', el.textContent); var r3 = tr(el.textContent); if (r3) { keepAttr(el, '#text', el.textContent); el.textContent = r3; } }
     });
     timer();
   }
@@ -226,8 +248,35 @@
   }
 
   /* ---------- language switcher + one-time banner ---------- */
-  function setLang(l) { ls('hen_lang', l); var u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.toString()); }
+  /* החלפת שפה במקום – בלי טעינה מחדש ובלי לעבור דרך עברית */
+  var MENU = null, LBTN = null, TITLE0 = null, UIDONE = false, OBS = null;
+  function uiState() {
+    if (LBTN) LBTN.textContent = '\uD83C\uDF10 ' + NAMES[lang] + ' \u25BE';
+    if (MENU) Array.prototype.forEach.call(MENU.children, function (a) { a.className = a.getAttribute('lang') === lang ? 'on' : ''; });
+  }
+  function setLang(l) {
+    if (!NAMES[l]) return; ls('hen_lang', l);
+    try { var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(history.state, '', u.toString()); } } catch (e) { }
+    if (l === lang) return;
+    if (!window.fetch || !window.Promise) { location.reload(); return; }
+    PAUSE = true;
+    try { restoreAll(); } catch (e) { location.reload(); return; }
+    if (TITLE0 !== null) document.title = TITLE0;
+    var tt0 = document.querySelector('.hen-tt'); if (tt0) { tt0.remove(); var to = document.querySelector('.FlipClockWrapper_285055 .title'); if (to) to.style.removeProperty('display'); }
+    lastTT = null; EP++;
+    Array.prototype.forEach.call(document.querySelectorAll('.hen-city-note'), function (e) { e.remove(); });
+    lang = l; LI = { en: 0, ru: 1, fr: 2 }[lang]; D = null; TPL = []; RUL = [];
+    var html = document.documentElement;
+    html.removeAttribute('data-hen-lang'); html.classList.remove('hen-ltrc'); html.setAttribute('lang', 'he');
+    uiState();
+    if (lang === 'he') { PAUSE = false; return; }
+    html.classList.add('hen-busy');
+    fetchDict().then(function () { PAUSE = false; translateAll(); bgAll(); })
+      .catch(function () { lang = 'he'; LI = undefined; ls('hen_lang', 'he'); uiState(); PAUSE = false; })
+      .then(function () { html.classList.remove('hen-busy'); });
+  }
   function ui() {
+    if (UIDONE) return; UIDONE = true;
     var css = document.createElement('style');
     css.textContent =
       '#hen-lbtn{position:absolute;z-index:9000;top:3px;height:23px;padding:0 10px;border:1px solid rgba(255,255,255,.55);border-radius:12px;background:transparent;color:#fff;font:600 12px/21px Arial,sans-serif;direction:ltr;cursor:pointer;white-space:nowrap}' +
@@ -244,7 +293,7 @@
       'html[data-hen-lang] .upgrade_topic_title{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:15px!important}' +
       'html[data-hen-lang] .fixed_buy_now a.commit_to_real{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       'html[data-hen-lang] td.title{overflow:visible!important}html[data-hen-lang] td.title a{line-height:1.3!important}' +
-      'html[data-hen-lang] [data-hen-bd]{unicode-bidi:plaintext}' +
+      'html[data-hen-lang] [data-hen-bd]{unicode-bidi:plaintext}html.hen-busy body{cursor:progress}' +
       /* קופה: רווח בין כותרת השלב לכותרת המשנה; כפתור ההרשמה לניוזלטר ברוחב הטקסט */
       'html[data-hen-lang] .hen-hh{margin-left:8px!important}html[data-hen-lang] .newsletter_btn{width:auto!important;min-width:49px;padding:0 10px!important;white-space:nowrap}' +
       /* טקסטים ארוכים (תיאור קטגוריה, דפי תוכן) – משמאל לימין עם שוליים */
@@ -259,13 +308,13 @@
       /* שמות תוספות בקרוסלה: 2 שורות בדיוק, עם … במקום גלישה */
       'html[data-hen-lang] .owl-item em.item a > b{font-size:12.5px!important;line-height:17px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
     document.head.appendChild(css);
-    var m = document.createElement('div'); m.id = 'hen-menu'; m.className = 'hen-notr';
+    var m = document.createElement('div'); m.id = 'hen-menu'; m.className = 'hen-notr'; MENU = m;
     Object.keys(NAMES).forEach(function (l) { var a = document.createElement('a'); a.textContent = NAMES[l]; a.setAttribute('lang', l); a.href = '#'; if (l === lang) a.className = 'on'; a.addEventListener('click', function (e) { e.preventDefault(); setLang(l); }); m.appendChild(a); });
     document.body.appendChild(m);
     function openAt(el) { var r = el.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.left, innerWidth - 170)) + 'px'; m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; }
     document.addEventListener('click', function () { m.style.display = 'none'; });
     /* מחשב: כפתור קטן בפס העליון, אחרי מספר הטלפון */
-    var lb = document.createElement('button'); lb.id = 'hen-lbtn'; lb.type = 'button'; lb.className = 'hen-notr';
+    var lb = document.createElement('button'); lb.id = 'hen-lbtn'; lb.type = 'button'; lb.className = 'hen-notr'; LBTN = lb;
     lb.textContent = '\uD83C\uDF10 ' + NAMES[lang] + ' \u25BE';
     lb.addEventListener('click', function (e) { e.stopPropagation(); openAt(lb); });
     var tries = 0;
@@ -320,21 +369,29 @@
   var T0 = (window.performance && performance.now) ? performance.now() : 0;
   function ms() { return Math.round(((window.performance && performance.now) ? performance.now() : 0) - T0); }
   window.__henT = {};                 // מדידת זמנים לבדיקה: dict = המילון הגיע, done = הדף תורגם, all = המילון המלא הגיע
+  function unwait() { document.documentElement.classList.remove('hen-wait'); } /* הטוען מסתיר את הדף עד שהתרגום מוכן (מקסימום שנייה) */
   function rewalk() { EP++; try { walk(document.body); var tt = tr(document.title); if (tt) document.title = tt; } catch (e) { } }
+  function translateAll() {
+    var html = document.documentElement;
+    html.setAttribute('data-hen-lang', lang); html.setAttribute('lang', lang);
+    if (CFG.k !== 'p20162' && CFG.k !== 'p54534') html.classList.add('hen-ltrc'); /* מילון שמות הפרחים ודף BouquetMate נשארים בעברית ובכיוון המקורי */
+    try { walk(document.body); if (TITLE0 === null) TITLE0 = document.title; var tt = tr(TITLE0); if (tt) document.title = tt; cityHelper(); } catch (e) { }
+    if (!OBS) {
+      var busy = false, pend = [];
+      OBS = new MutationObserver(function (mus) {
+        if (PAUSE || !D || lang === 'he') return;
+        mus.forEach(function (mu) { if (mu.type === 'characterData') { if (mu.target.parentNode) pend.push(mu.target.parentNode); } else mu.addedNodes.forEach(function (n) { pend.push(n.nodeType === 1 ? n : n.parentNode); }); });
+        if (busy) return; busy = true;
+        requestAnimationFrame(function () { var a = pend; pend = []; busy = false; if (PAUSE || !D) return; a.forEach(function (n) { try { if (n && n.isConnected) walk(n); } catch (e) { } }); try { cityHelper(); } catch (e) { } });
+      });
+      OBS.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  }
   function start() {
-    try { ui(); } catch (e) { }
-    if (lang === 'he' || !D) return;
-    document.documentElement.setAttribute('data-hen-lang', lang);
-    document.documentElement.setAttribute('lang', lang);
-    if (CFG.k !== 'p20162' && CFG.k !== 'p54534') document.documentElement.classList.add('hen-ltrc'); /* מילון שמות הפרחים נשאר בעברית ובכיוון המקורי */
-    try { walk(document.body); var tt = tr(document.title); if (tt) document.title = tt; cityHelper(); } catch (e) { }
+    try { ui(); uiState(); } catch (e) { }
+    if (lang === 'he' || !D) { unwait(); return; }
+    translateAll(); unwait();
     window.__henT.done = ms();
-    var busy = false, pend = [];
-    new MutationObserver(function (mus) {
-      mus.forEach(function (mu) { if (mu.type === 'characterData') { if (mu.target.parentNode) pend.push(mu.target.parentNode); } else mu.addedNodes.forEach(function (n) { pend.push(n.nodeType === 1 ? n : n.parentNode); }); });
-      if (busy) return; busy = true;
-      requestAnimationFrame(function () { var a = pend; pend = []; busy = false; a.forEach(function (n) { try { if (n && n.isConnected) walk(n); } catch (e) { } }); try { cityHelper(); } catch (e) { } });
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
   /* ---------- loading: core + this page first, everything else in the background ---------- */
@@ -342,23 +399,24 @@
     return fetch(BASE + lang + '/' + f, { mode: 'cors', credentials: 'same-origin' }) /* תואם ל-preload של הטוען (crossorigin=anonymous) – בלי הורדה כפולה */.then(function (r) { if (!r.ok) throw r.status; return r.json(); });
   }
   function domReady(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
-  function load() {
-    if (lang === 'he' || !window.fetch || !window.Promise) { lang = 'he'; return domReady(start); }
-    var core = getJSON('core.json');
+  function fetchDict() {
+    var L0 = lang, core = getJSON('core.json');
     /* בסריקה: המילון המלא מראש, כדי שהרישום יהיה שלם */
     var page = REC ? getJSON('all.json') : CFG.k ? getJSON('p/' + CFG.k + '.json').catch(function () { return null; }) : Promise.resolve(null);
-    Promise.all([core, page]).then(function (r) {
-      D = r[0]; D.exact = D.exact || {}; addExact(r[1]); prep(); window.__henT.dict = ms();
-      domReady(function () {
-        start();
-        /* המילון המלא – ברקע, אחרי שהדף כבר מתורגם; לדפים הבאים הוא כבר יהיה במטמון הדפדפן */
-        var go = function () {
-          if (REC) return;
-          getJSON('all.json').then(function (a) { window.__henT.all = ms(); if (addExact(a)) rewalk(); }).catch(function () { });
-        };
-        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
-      });
-    }).catch(function () { lang = 'he'; domReady(start); }); // אין חיבור לקבצים – האתר נשאר בעברית, בלי תקלה
+    return Promise.all([core, page]).then(function (r) { if (L0 !== lang) throw 0; D = r[0]; D.exact = D.exact || {}; addExact(r[1]); prep(); window.__henT.dict = ms(); });
+  }
+  function bgAll() {
+    /* המילון המלא – ברקע, אחרי שהדף כבר מתורגם; לדפים הבאים הוא כבר יהיה במטמון הדפדפן */
+    var L0 = lang, go = function () {
+      if (REC || L0 !== lang) return;
+      getJSON('all.json').then(function (a) { window.__henT.all = ms(); if (L0 === lang && D && addExact(a)) rewalk(); }).catch(function () { });
+    };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
+  }
+  function load() {
+    if (lang === 'he' || !window.fetch || !window.Promise) { lang = 'he'; return domReady(start); }
+    fetchDict().then(function () { domReady(function () { start(); bgAll(); }); })
+      .catch(function () { lang = 'he'; domReady(start); }); // אין חיבור לקבצים – האתר נשאר בעברית, בלי תקלה
   }
   load();
   } catch (e) { }
