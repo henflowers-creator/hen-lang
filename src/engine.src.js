@@ -183,7 +183,7 @@
   function bd(p) {
     if (!p || p.nodeType !== 1 || p.closest('#hen-menu')) return; for (var i = 0; i < p.children.length; i++) if (!BDOK.test(p.children[i].nodeName)) return; p.setAttribute('data-hen-bd', '1');
     /* כותרת/פסקה שכל התוכן שלה הוא הטקסט המתורגם (למשל <h2><strong>…</strong></h2>) – גם היא מיושרת לפי השפה */
-    var q = p.parentElement; if (q && /^(H[1-6]|P|LI|TD|DT|DD)$/.test(q.nodeName) && norm(q.textContent) === norm(p.textContent)) q.setAttribute('data-hen-bd', '1');
+    var q = p.parentElement; if (q && /^(H[1-6]|P|LI|TD|DT|DD)$/.test(q.nodeName) && q.closest('[id^="category_bottomDesc_"],.category_desc,#page_show_content') && norm(q.textContent) === norm(p.textContent)) q.setAttribute('data-hen-bd', '1');
   }
   function walk(root) {
     if (!root || !root.querySelectorAll || (root.closest && root.closest(NOTR))) return;
@@ -304,7 +304,7 @@
       'html[data-hen-lang] .group_values .line{direction:ltr;text-align:left}html[data-hen-lang] .group_values .line>span.float_right{float:none!important;display:inline}' +
       /* מחיר בריבועי הגודל: יחידה אחת משמאל לימין (200 ₪) */
       'html[data-hen-lang] .title_price .price_input{unicode-bidi:isolate;direction:ltr;padding-left:4px}' +
-      'html[data-hen-lang] .friend_item_option_carousel h3{font-size:15px!important;white-space:nowrap}' +
+      'html[data-hen-lang] .friend_item_option_carousel h3{font-size:13px!important;white-space:nowrap}' +
       /* שמות תוספות בקרוסלה: 2 שורות בדיוק, עם … במקום גלישה */
       'html[data-hen-lang] .owl-item em.item a > b{font-size:12.5px!important;line-height:17px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
     document.head.appendChild(css);
