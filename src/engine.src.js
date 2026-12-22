@@ -347,6 +347,7 @@
       'html[data-hen-lang] .friend_item_option_carousel h3{font-size:15px!important;white-space:nowrap;text-indent:0!important;padding-right:49px!important}' + /* מקום לתג המספר בצד ימין, כמו ה-text-indent במקור */
       /* שמות תוספות בקרוסלה: 2 שורות בדיוק, עם … במקום גלישה */
       'html[data-hen-lang] .imported-cat-header>a,html[data-hen-lang] .imported-sub-item>a{direction:ltr!important;unicode-bidi:normal!important;text-align:right!important}' + /* תפריט הנייד: ספארי מתעלם מהריווח שמימין (מקום לתמונה) בטקסט משמאל לימין */
+      'html[data-hen-lang] .custom-contact-bar>div{font-size:11.5px!important;line-height:14px!important;max-width:96px!important;white-space:normal!important}' + /* פס תחתון בנייד: "לכל שאלה" בשפות הזרות ארוך יותר – לא לדחוף את הוואטסאפ מתחת לכפתור */
       'html[data-hen-lang] .eapps-widget-toolbar{max-width:100%!important;overflow:hidden!important}' +
       'html[data-hen-lang] .owl-item em.item a > b{font-size:12.5px!important;line-height:17px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
     document.head.appendChild(css);
@@ -393,7 +394,7 @@
       for (var i = 0; i < cands.length; i++) { var c = cands[i]; g.style.left = c[0] === 'l' ? c[1] + 'px' : 'auto'; g.style.right = c[0] === 'r' ? c[1] + 'px' : 'auto'; if (free()) return; }
       g.style.left = '6px'; g.style.right = 'auto';
     }
-    function lift() { var r = g.getBoundingClientRect(); if (!r.width) return; var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (e && e !== g && !g.contains(e)) g.style.zIndex = '9990'; } /* רק אם משהו קבוע בדף מסתיר אותו מיד בטעינה */
+    function lift() { var r = g.getBoundingClientRect(); if (!r.width) return; var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (e && e !== g && !g.contains(e)) g.style.zIndex = '10000'; } /* רק אם משהו קבוע בדף מסתיר אותו מיד בטעינה */
     setTimeout(function () { spot(); lift(); }, 300); setTimeout(function () { spot(); lift(); }, 1500); window.addEventListener('load', spot);
     if (/[?&]hendiag=1/.test(location.search)) ls('hen_diag', '1'); else if (/[?&]hendiag=0/.test(location.search)) ls('hen_diag', null);
     if (ls('hen_diag') === '1') diag();
@@ -434,7 +435,7 @@
       var ct = 0; var again = function () { clearTimeout(ct); ct = setTimeout(function () { if (!PAUSE && D && lang !== 'he') { rewalk(); stripFix(); } }, 350); setTimeout(function () { if (!PAUSE && D && lang !== 'he') rewalk(); }, 1300); };
       document.addEventListener('click', again, true); window.addEventListener('resize', stripFix);
     }
-    stripFix(); setTimeout(stripFix, 1200);
+    stripFix(); setTimeout(stripFix, 1200); setTimeout(stripFix, 3000);
   }
   /* פס היישובים בנייד: בשפות הזרות הטקסט ארוך יותר (2 שורות) – מזיזים את שביל הניווט למטה כדי שלא יוסתר */
   function stripFix() {
@@ -442,9 +443,11 @@
       var sl = document.getElementById('msg_slider_283245'), b = document.getElementById('bread_crumbs'); if (!sl || !b || innerWidth > 767 || scrollY > 5) return;
       keepAttr(b, 'style', b.getAttribute('style') || ''); b.style.removeProperty('margin-top');
       if (lang === 'he') return;
-      var h = 0, ps = sl.querySelectorAll('.swiper-slide p'); for (var i = 0; i < ps.length; i++) h = Math.max(h, ps[i].getBoundingClientRect().height);
-      var p0 = sl.querySelector('.swiper-slide-active p') || ps[0]; if (!p0) return;
-      var ov = p0.getBoundingClientRect().top + h + 4 - b.getBoundingClientRect().top;
+      /* גובה הטקסט עצמו בכל שקופית (בנייד אין <p> – מודדים את הטקסט ישירות) */
+      var h = 0, top = 1e9, rg = document.createRange(), sls = sl.querySelectorAll('.swiper-slide');
+      for (var i = 0; i < sls.length; i++) { rg.selectNodeContents(sls[i]); var rr = rg.getBoundingClientRect(); if (rr.height) { h = Math.max(h, rr.height); top = Math.min(top, rr.top); } }
+      if (!h) return;
+      var ov = top + h + 4 - b.getBoundingClientRect().top;
       if (ov > 0) b.style.setProperty('margin-top', Math.ceil(ov) + 'px', 'important');
     } catch (e) { }
   }
