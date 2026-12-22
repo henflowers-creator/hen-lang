@@ -247,7 +247,8 @@
       /* סינון בצד: שם ומספר בשורה אחת, משמאל לימין */
       'html[data-hen-lang] .group_values .line{direction:ltr;text-align:left}html[data-hen-lang] .group_values .line>span.float_right{float:none!important;display:inline}' +
       /* מחיר בריבועי הגודל: יחידה אחת משמאל לימין (200 ₪) */
-      'html[data-hen-lang] .title_price .price_input{unicode-bidi:isolate;direction:ltr}' +
+      'html[data-hen-lang] .title_price .price_input{unicode-bidi:isolate;direction:ltr;padding-left:4px}' +
+      'html[data-hen-lang] .friend_item_option_carousel h3{font-size:15px!important;white-space:nowrap}' +
       /* שמות תוספות בקרוסלה: 2 שורות בדיוק, עם … במקום גלישה */
       'html[data-hen-lang] .owl-item em.item a > b{font-size:12.5px!important;line-height:17px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
     document.head.appendChild(css);
@@ -279,9 +280,22 @@
     var hb = document.getElementById('bg_header');
     if (hb && getComputedStyle(hb).position !== 'static') hb.appendChild(g); else { g.className += ' hen-fx'; document.body.appendChild(g); }
     /* אם הפינה תפוסה (קישור/כפתור) – עוברים לפינה הימנית */
-    function free() { var r = g.getBoundingClientRect(); if (!r.width) return true; g.style.visibility = 'hidden'; var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); g.style.visibility = ''; return !(e && e.closest && e.closest('a,button,input,select,img,svg')); }
-    function spot() { if (getComputedStyle(g).display === 'none') return; g.style.left = '6px'; g.style.right = 'auto'; if (free()) return; g.style.left = 'auto'; g.style.right = '6px'; if (free()) return; g.style.left = '6px'; g.style.right = 'auto'; }
-    setTimeout(spot, 300); window.addEventListener('load', spot); window.addEventListener('resize', spot);
+    /* מקום פנוי לגלובוס בפס העליון בנייד: בודקים 3 נקודות (שמאל/מרכז/ימין) שאין שם קישור/כפתור */
+    function free() {
+      var r = g.getBoundingClientRect(); if (!r.width) return true; g.style.visibility = 'hidden';
+      var ok = [r.left + 2, r.left + r.width / 2, r.right - 2].every(function (x) { var e = document.elementFromPoint(x, r.top + r.height / 2); return !(e && e.closest && e.closest('a,button,input,select,img,svg')); });
+      g.style.visibility = ''; return ok;
+    }
+    function spot() {
+      if (getComputedStyle(g).display === 'none') return;
+      var hb1 = g.parentNode, cands = [];
+      var tel = hb1 && hb1.querySelector && hb1.querySelector('a[href^="tel:"]');
+      if (tel && tel.getBoundingClientRect().width) { var tr1 = tel.getBoundingClientRect(), hr = hb1.getBoundingClientRect(); cands.push(['l', Math.round(tr1.right - hr.left + 8)]); } /* אחרי מספר הטלפון */
+      cands.push(['l', 6], ['r', 6]);
+      for (var i = 0; i < cands.length; i++) { var c = cands[i]; g.style.left = c[0] === 'l' ? c[1] + 'px' : 'auto'; g.style.right = c[0] === 'r' ? c[1] + 'px' : 'auto'; if (free()) return; }
+      g.style.left = cands[0][1] + 'px'; g.style.right = 'auto';
+    }
+    setTimeout(spot, 300); setTimeout(spot, 1500); window.addEventListener('load', spot); window.addEventListener('resize', spot);
     /* הודעה חד-פעמית לגולש שהדפדפן שלו באנגלית/רוסית/צרפתית */
     var bl = (navigator.language || '').slice(0, 2).toLowerCase();
     var MSG = { en: ['This site is also available in English', 'Switch to English', 'No thanks'], ru: ['\u042D\u0442\u043E\u0442 \u0441\u0430\u0439\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0438 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u044F\u0437\u044B\u043A\u0435', '\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u0438\u0439', '\u041D\u0435\u0442, \u0441\u043F\u0430\u0441\u0438\u0431\u043E'], fr: ['Ce site est aussi disponible en fran\u00E7ais', 'Passer en fran\u00E7ais', 'Non merci'] };
