@@ -1934,6 +1934,16 @@
    "A pink tulip bouquet for Valentine's Day – Tulip Dream",
    "Букет розовых тюльпанов на День святого Валентина – «Мечта о тюльпанах»",
    "Bouquet de tulipes roses pour la Saint-Valentin – Rêve de tulipes"
+  ],
+  "(חובה)": [
+   "(required)",
+   "(обязательно)",
+   "(obligatoire)"
+  ],
+  "(מומלץ)": [
+   "(recommended)",
+   "(рекомендуется)",
+   "(recommandé)"
   ]
  },
  "rules": [

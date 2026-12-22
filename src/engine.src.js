@@ -298,7 +298,7 @@
     function hitOK(e) { var r = e.getBoundingClientRect(); if (!r.width || r.top < 0 || r.top > innerHeight) return 'offscreen'; var x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return x === e || e.contains(x) ? 'ok' : 'COVERED by ' + ds(x); }
     function overlap(list) { var out = []; for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) { var a = list[i].getBoundingClientRect(), b = list[j].getBoundingClientRect(); if (!a.width || !b.width || list[i].contains(list[j]) || list[j].contains(list[i])) continue; var w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (w > 2 && h > 2) out.push(ds(list[i]) + ' X ' + ds(list[j]) + ' (' + Math.round(w) + 'x' + Math.round(h) + ')'); } return out; }
     function collect() {
-      var o = { lang: lang, sw: document.documentElement.scrollWidth, w: innerWidth };
+      var o = { lang: lang, busy: document.documentElement.classList.contains('hen-busy'), dict: !!D, t: window.__henT && window.__henT.dict, sw: document.documentElement.scrollWidth, w: innerWidth };
       var g = document.getElementById('hen-globe'); if (g) o.globe = hitOK(g) + ' ' + ds(g) + ' z' + getComputedStyle(g).zIndex;
       o.he = []; var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), t;
       while ((t = tw.nextNode()) && o.he.length < 40) { var pe = t.parentElement; if (!HE.test(t.nodeValue) || !pe || pe.closest('script,style,.hen-notr,#hen-chat,#item_reviews_content,#item_qa_content,.answer_content,[class*="elfsight"],[class*="eapps-"],label.choose_size')) continue; if (!vis(pe) && !pe.closest('.imported-sub-list,.main-mobile-drawer,#header_cart')) continue; o.he.push(norm(t.nodeValue).slice(0, 60) + ' @ ' + chain(pe, 3)); }
@@ -313,7 +313,7 @@
       return o;
     }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-    function waitLang(l) { var n = 0; return new Promise(function (r) { (function f() { if ((lang === l && !document.documentElement.classList.contains('hen-busy')) || ++n > 80) r(); else setTimeout(f, 100); })(); }); }
+    function waitLang(l) { var n = 0; return new Promise(function (r) { (function f() { if ((lang === l && !document.documentElement.classList.contains('hen-busy')) || ++n > 200) r(); else setTimeout(f, 100); })(); }); }
     function show(txt) {
       var ov = document.createElement('div'); ov.className = 'hen-notr'; ov.style.cssText = 'position:fixed;z-index:2147483647;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center';
       var box = document.createElement('div'); box.style.cssText = 'background:#fff;border-radius:14px;padding:16px;width:88%;max-width:420px;direction:rtl;font:15px Arial;text-align:center';
@@ -463,7 +463,7 @@
       });
       OBS.observe(document.body, { childList: true, subtree: true, characterData: true });
       /* אחרי כל לחיצה (פתיחת עגלה/תפריט) – מעבר נוסף: יש רכיבים שכותבים מחדש את הטקסט העברי */
-      var ct = 0; var again = function () { clearTimeout(ct); ct = setTimeout(function () { if (!PAUSE && D && lang !== 'he') { rewalk(); stripFix(); } }, 350); setTimeout(function () { if (!PAUSE && D && lang !== 'he') rewalk(); }, 1300); };
+      var ct = 0; var again = function () { clearTimeout(ct); ct = setTimeout(function () { if (!PAUSE && D && lang !== 'he') { rewalk(); stripFix(); } }, 350); setTimeout(function () { if (!PAUSE && D && lang !== 'he') rewalk(); }, 1300); setTimeout(function () { if (!PAUSE && D && lang !== 'he') { rewalk(); wrapFix(); } }, 3500); }; /* 3.5 שנ': בנייד העגלה מתעדכנת אחרי תגובת השרת, לפעמים אחרי יותר משנייה */
       document.addEventListener('click', again, true); window.addEventListener('resize', stripFix);
     }
     stripFix(); setTimeout(stripFix, 1200); setTimeout(stripFix, 3000);
@@ -474,7 +474,8 @@
     try {
       if (lang === 'he') return;
       Array.prototype.forEach.call(document.querySelectorAll('.custom-info-box-details > span, .custom-prod-banner span'), function (e) {
-        if (e.style.getPropertyValue('white-space') !== 'nowrap') return;
+        if ((e.style.getPropertyValue('white-space') === 'normal' && e.style.getPropertyPriority('white-space') === 'important') || !/\S/.test(e.textContent)) return; /* רק תגיות עם טקסט – לא אייקונים */
+        if (e.style.getPropertyValue('white-space') !== 'nowrap' && getComputedStyle(e).whiteSpace !== 'nowrap') return;
         keepAttr(e, 'style', e.getAttribute('style') || ''); e.style.setProperty('white-space', 'normal', 'important'); e.style.setProperty('min-width', '0', 'important'); e.style.setProperty('flex', '1 1 auto', 'important');
       });
     } catch (e) { }
@@ -501,8 +502,10 @@
   }
 
   /* ---------- loading: core + this page first, everything else in the background ---------- */
-  function getJSON(f) {
-    return fetch(BASE + lang + '/' + f, { mode: 'cors', credentials: 'same-origin' }) /* תואם ל-preload של הטוען (crossorigin=anonymous) – בלי הורדה כפולה */.then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+  function getJSON(f, again) {
+    var L1 = lang;
+    return fetch(BASE + lang + '/' + f, { mode: 'cors', credentials: 'same-origin' }) /* תואם ל-preload של הטוען (crossorigin=anonymous) – בלי הורדה כפולה */.then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .catch(function (e) { if (again || L1 !== lang) throw e; return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return getJSON(f, 1); }); }); /* רשת חלשה בנייד: ניסיון נוסף אחד */
   }
   function domReady(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
   var DC = {}; /* מילונים שכבר נטענו – נשמרים בזיכרון, כך שחזרה לשפה קודמת מיידית */
