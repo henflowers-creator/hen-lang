@@ -433,9 +433,9 @@
     if (/[?&]hendiag=1/.test(location.search)) ls('hen_diag', '1'); else if (/[?&]hendiag=0/.test(location.search)) ls('hen_diag', null);
     if (ls('hen_diag') === '1') diag();
     /* הודעה חד-פעמית לגולש שהדפדפן שלו באנגלית/רוסית/צרפתית */
-    var bl = (navigator.language || '').slice(0, 2).toLowerCase();
+    var bl = ''; /* לא קוראים את שפת הדפדפן */
     var MSG = { en: ['This site is also available in English', 'Switch to English', 'No thanks'], ru: ['\u042D\u0442\u043E\u0442 \u0441\u0430\u0439\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0438 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u044F\u0437\u044B\u043A\u0435', '\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u0438\u0439', '\u041D\u0435\u0442, \u0441\u043F\u0430\u0441\u0438\u0431\u043E'], fr: ['Ce site est aussi disponible en fran\u00E7ais', 'Passer en fran\u00E7ais', 'Non merci'] };
-    if (lang === 'he' && MSG[bl] && !ls('hen_lang_banner')) {
+    if (false && lang === 'he' && MSG[bl] && !ls('hen_lang_banner')) { /* בוטל 22/12/2026 לבקשת אייל – אין חלונית לפי שפת הדפדפן; בחירת שפה רק בגלובוס או בקישור ?lang= */
       var b = document.createElement('div'); b.id = 'hen-banner'; b.className = 'hen-notr';
       var sp = document.createElement('span'); sp.style.flex = '1 1 200px'; sp.textContent = MSG[bl][0];
       var y = document.createElement('button'); y.className = 'y'; y.textContent = MSG[bl][1];
