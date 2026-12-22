@@ -305,7 +305,7 @@
       o.wide = []; Array.prototype.forEach.call(document.querySelectorAll('body *'), function (e) { if (o.wide.length >= 12 || /swiper|owl-|lSSlide|lightSlider|main-mobile-drawer|imported-cart/.test(typeof e.className === 'string' ? e.className : '')) return; var r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed') { var p = e.parentElement, pr = p && p.getBoundingClientRect(); if (!pr || pr.right <= innerWidth + 2) o.wide.push(chain(e, 3)); } });
       var bar = document.querySelector('.fixed_buy_now'); if (bar) { var items = Array.prototype.filter.call(bar.querySelectorAll('a,button,.custom-contact-bar>div'), vis); o.bar = { items: items.map(ds), overlap: overlap(items), text: Array.prototype.map.call(bar.querySelectorAll('.custom-contact-bar>div'), function (e) { return norm(e.textContent) + ' {' + st(e) + '}'; }) }; }
       var sl = document.getElementById('msg_slider_283245'), bc = document.getElementById('bread_crumbs');
-      if (sl && bc) { var rg = document.createRange(), hh = 0, tp = 1e9; Array.prototype.forEach.call(sl.querySelectorAll('.swiper-slide'), function (s) { rg.selectNodeContents(s); var rr = rg.getBoundingClientRect(); if (rr.height) { hh = Math.max(hh, rr.height); tp = Math.min(tp, rr.top); } }); o.bread = { stripText: Math.round(tp) + '+' + Math.round(hh), bread: ds(bc), mt: bc.style.marginTop, hit: hitOK(bc.querySelector('a') || bc), sy: scrollY }; }
+      if (sl && bc) { var rg = document.createRange(), hh = 0, tp = 1e9; Array.prototype.forEach.call(sl.querySelectorAll('.swiper-slide'), function (s) { rg.selectNodeContents(s); var rr = rg.getBoundingClientRect(); if (rr.height) { hh = Math.max(hh, rr.height); tp = Math.min(tp, rr.top); } }); o.bread = { stripText: Math.round(tp) + '+' + Math.round(hh), bread: ds(bc), mt: bc.style.paddingTop, hit: hitOK(bc.querySelector('a') || bc), sy: scrollY }; }
       var dr = document.querySelector('.main-mobile-drawer'); o.menuOpen = !!(dr && dr.getBoundingClientRect().left < innerWidth - 5);
       o.menu = []; Array.prototype.forEach.call(document.querySelectorAll('.imported-cat-header'), function (h, i) { if (i > 3) return; var a = h.querySelector('a'), im = h.querySelector('img'); if (!a) return; var rg2 = document.createRange(); rg2.selectNodeContents(a); var tr2 = rg2.getBoundingClientRect(), ir = im ? im.getBoundingClientRect() : null; o.menu.push(norm(a.textContent) + ' text[' + Math.round(tr2.left) + '-' + Math.round(tr2.right) + '] img[' + (ir ? Math.round(ir.left) + '-' + Math.round(ir.right) : '-') + ']' + (ir && tr2.right > ir.left + 1 && tr2.left < ir.right ? ' OVERLAP' : '') + ' {' + st(a) + '}'); });
       o.sub = Array.prototype.slice.call(document.querySelectorAll('.imported-sub-item a'), 0, 4).map(function (a) { return norm(a.textContent); });
@@ -374,6 +374,7 @@
       'html[data-hen-lang] .friend_item_option_carousel h3{font-size:15px!important;white-space:nowrap;text-indent:0!important;padding-right:49px!important}' + /* מקום לתג המספר בצד ימין, כמו ה-text-indent במקור */
       /* שמות תוספות בקרוסלה: 2 שורות בדיוק, עם … במקום גלישה */
       'html[data-hen-lang] .imported-cat-header>a,html[data-hen-lang] .imported-sub-item>a{direction:ltr!important;unicode-bidi:normal!important;text-align:right!important}' + /* תפריט הנייד: ספארי מתעלם מהריווח שמימין (מקום לתמונה) בטקסט משמאל לימין */
+      '@media(max-width:767px){html[data-hen-lang] .fixed_buy_now a.commit_to_real{width:150px!important;max-width:150px!important;min-width:0!important}}' + /* כפתור "הוספה לעגלה" צר יותר – כדי שהוואטסאפ לא ייכנס מתחתיו */
       'html[data-hen-lang] .custom-contact-bar>div{font-size:11.5px!important;line-height:14px!important;max-width:96px!important;white-space:normal!important}' + /* פס תחתון בנייד: "לכל שאלה" בשפות הזרות ארוך יותר – לא לדחוף את הוואטסאפ מתחת לכפתור */
       'html[data-hen-lang] .eapps-widget-toolbar{max-width:100%!important;overflow:hidden!important}' +
       'html[data-hen-lang] .owl-item em.item a > b{font-size:12.5px!important;line-height:17px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}';
@@ -469,7 +470,7 @@
   function wrapFix() {
     try {
       if (lang === 'he') return;
-      Array.prototype.forEach.call(document.querySelectorAll('.custom-info-box-details > span'), function (e) {
+      Array.prototype.forEach.call(document.querySelectorAll('.custom-info-box-details > span, .custom-prod-banner span'), function (e) {
         if (e.style.getPropertyValue('white-space') !== 'nowrap') return;
         keepAttr(e, 'style', e.getAttribute('style') || ''); e.style.setProperty('white-space', 'normal', 'important'); e.style.setProperty('min-width', '0', 'important'); e.style.setProperty('flex', '1 1 auto', 'important');
       });
@@ -479,14 +480,14 @@
     wrapFix();
     try {
       var sl = document.getElementById('msg_slider_283245'), b = document.getElementById('bread_crumbs'); if (!sl || !b || innerWidth > 767 || scrollY > 5) return;
-      keepAttr(b, 'style', b.getAttribute('style') || ''); b.style.removeProperty('margin-top');
+      keepAttr(b, 'style', b.getAttribute('style') || ''); b.style.removeProperty('padding-top');
       if (lang === 'he') return;
       /* גובה הטקסט עצמו בכל שקופית (בנייד אין <p> – מודדים את הטקסט ישירות) */
       var h = 0, top = 1e9, rg = document.createRange(), sls = sl.querySelectorAll('.swiper-slide');
       for (var i = 0; i < sls.length; i++) { rg.selectNodeContents(sls[i]); var rr = rg.getBoundingClientRect(); if (rr.height) { h = Math.max(h, rr.height); top = Math.min(top, rr.top); } }
       if (!h) return;
       var ov = top + h + 4 - b.getBoundingClientRect().top;
-      if (ov > 0) b.style.setProperty('margin-top', Math.ceil(ov) + 'px', 'important');
+      if (ov > 0) b.style.setProperty('padding-top', Math.ceil(ov) + 'px', 'important');
     } catch (e) { }
   }
   function start() {
