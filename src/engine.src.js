@@ -452,7 +452,7 @@
         if (PAUSE || !D || lang === 'he') return;
         mus.forEach(function (mu) { if (mu.type === 'characterData') { if (mu.target.parentNode) pend.push(mu.target.parentNode); } else mu.addedNodes.forEach(function (n) { pend.push(n.nodeType === 1 ? n : n.parentNode); }); });
         if (busy) return; busy = true;
-        requestAnimationFrame(function () { var a = pend; pend = []; busy = false; if (PAUSE || !D) return; a.forEach(function (n) { try { if (n && n.isConnected) walk(n); } catch (e) { } }); try { cityHelper(); } catch (e) { } });
+        requestAnimationFrame(function () { var a = pend; pend = []; busy = false; if (PAUSE || !D) return; a.forEach(function (n) { try { if (n && n.isConnected) walk(n); } catch (e) { } }); try { cityHelper(); } catch (e) { } wrapFix(); });
       });
       OBS.observe(document.body, { childList: true, subtree: true, characterData: true });
       /* אחרי כל לחיצה (פתיחת עגלה/תפריט) – מעבר נוסף: יש רכיבים שכותבים מחדש את הטקסט העברי */
