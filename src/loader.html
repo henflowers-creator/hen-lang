@@ -7,12 +7,19 @@
 (function () {
   try {
     var LIVE = 0;
-    var REPO = '__REPO__', V = '__VER__';
-    var BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + V + '/';
-    var L = window.localStorage, s = location.search;
+    var REPO = '__REPO__', L = window.localStorage, s = location.search;
     if (/[?&]henlang=test/.test(s)) L.setItem('hen_lang_test', '1');
     if (/[?&]henlang=off/.test(s)) { L.removeItem('hen_lang_test'); L.removeItem('hen_lang'); }
     if (!LIVE && L.getItem('hen_lang_test') !== '1') return;
+    /* גרסה: נשמרת בדפדפן ומתעדכנת ברקע מקובץ v.txt במאגר (לכל היותר פעם ב-10 דקות) – עדכון תרגום בלי לגעת בקונימבו */
+    var V = L.getItem('hen_v') || '__VER__', now = Date.now();
+    if (now - (+L.getItem('hen_v_t') || 0) > 600000 && window.fetch) {
+      L.setItem('hen_v_t', '' + now);
+      fetch('https://raw.githubusercontent.com/' + REPO + '/main/v.txt', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (t) { t = (t || '').trim(); if (/^[0-9a-f]{7,40}$/.test(t)) L.setItem('hen_v', t); })['catch'](function () { });
+    }
+    var BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + V + '/';
     var m = s.match(/[?&]lang=(en|ru|fr|he)\b/);
     if (m) L.setItem('hen_lang', m[1]);
     var lang = L.getItem('hen_lang') || 'he';

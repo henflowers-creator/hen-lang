@@ -91,7 +91,8 @@
 
   /* ---------- DOM ---------- */
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1, OPTION: 1 };
-  var NOTR = '#hen-chat,.hc-leave,.hen-notr,[contenteditable],.FlipClockWrapper_285055 .title';
+  /* לא מתרגמים: צ'אט, ביקורות ושאלות-תשובות של לקוחות, כלי הצוות (העתקת קישור), מילון שמות הפרחים */
+  var NOTR = '#hen-chat,.hc-leave,.hen-notr,[contenteditable],.FlipClockWrapper_285055 .title,#item_reviews_content,#item_qa_content,#hen-send' + (CFG.k === 'p20162' ? ',#longMessageMEM' : '');
   /* בלוקים: טקסט שמפוצל בין כמה צמתים (למשל <strong>כותרת –</strong> המשך) מתורגם כשלם */
   var BLK = 'p,li,h1,h2,h3,h4,h5,h6,td,th,dt,dd,blockquote,figcaption,label,a,strong,b,em,span';
   var BAD = /^(INPUT|SELECT|TEXTAREA|BUTTON|IMG|svg|IFRAME|UL|OL|DIV|P|TABLE|SCRIPT|STYLE)$/;
@@ -137,12 +138,21 @@
       if (el.__henB === EP || el.__henDone || !el.firstElementChild || el.closest(NOTR)) return;
       var raw = btext(el); if (raw.length > 3000 || !HE.test(raw)) return;
       var k = norm(raw), r = D.exact[k]; el.__henB = EP;
+      if (!r && REC && inlineOnly(el) && heCount(el) >= 2) { /* בסריקה: פסקה שלמה בלי תרגום – נרשמת כיחידה אחת, בדיוק כמו שהמנוע מחפש */
+        for (var an = el.parentElement; an; an = an.parentElement) if (an.__henRB) break;
+        if (!an) { el.__henRB = 1; REC.b = REC.b || {}; REC.b[k] = 1; }
+      }
       if (!r || !inlineOnly(el) || heCount(el) < 2) return;
       hit(k);
       el.__henDone = 1; setBlock(el, r);
     });
   }
   /* קיצורים לטקסטים במקומות צרים: [סלקטור, תרגום מלא, קיצור] */
+  /* כותרות השלבים בדף המוצר (פס ירוק צר – 156px): גרסה קצרה */
+  var TOPIC = {
+    '\u05D1\u05D7\u05E8 \u05D2\u05D5\u05D3\u05DC': ['Size', '\u0420\u0430\u0437\u043C\u0435\u0440', 'Taille'],
+    '\u05D1\u05D7\u05E8 \u05EA\u05D5\u05E1\u05E4\u05D5\u05EA': ['Add-ons', '\u0414\u043E\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F', 'Extras']
+  };
   var SHORT = [['a.float_icon', '\u041F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0435 \u043D\u0430\u0431\u043E\u0440\u044B', '\u041D\u0430\u0431\u043E\u0440\u044B'], ['.fixed_buy_now', 'Ajouter au panier', 'Au panier']];
   var BDOK = /^(BR|B|STRONG|I|EM|SMALL|SUP|SUB|U|SPAN)$/;
   function bd(p) { if (!p || p.nodeType !== 1 || p.closest('#hen-menu')) return; for (var i = 0; i < p.children.length; i++) if (!BDOK.test(p.children[i].nodeName)) return; p.setAttribute('data-hen-bd', '1'); }
@@ -150,15 +160,15 @@
     if (!root || !root.querySelectorAll || (root.closest && root.closest(NOTR))) return;
     Array.prototype.forEach.call(root.querySelectorAll('.item_desc'), function (el) { if (el.__henDone || el.__hen === EP) return; var r = D.addons[norm(el.textContent)]; if (r) { el.textContent = r; el.__henDone = 1; } el.__hen = EP; el.__henB = EP; });
     try { blocks(root); } catch (e) { }
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; return (!p || SKIP[p.nodeName] || (p.closest && p.closest(NOTR))) ? 2 : 1; } });
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; return (!p || SKIP[p.nodeName] || p === document.body || (p.nodeName === 'LABEL' && /\bchoose_size\b/.test(p.className)) || (p.closest && p.closest(NOTR))) ? 2 : 1; } });
     var n, list = []; while ((n = w.nextNode())) list.push(n);
     list.forEach(function (t) {
       if ((t.__hen === t.nodeValue && t.__henE === EP) || !HE.test(t.nodeValue)) return;
       var nk = norm(t.nodeValue), pa = t.parentNode;
-      var r = (NAV[nk] && pa.closest && pa.closest(NAVSEL)) ? NAV[nk][LI] : trMulti(t.nodeValue);
+      var r = (NAV[nk] && pa.closest && pa.closest(NAVSEL)) ? NAV[nk][LI] : (TOPIC[nk] && pa.closest && pa.closest('.upgrade_topic_title')) ? TOPIC[nk][LI] : trMulti(t.nodeValue);
       if (r && pa.closest) for (var si = 0; si < SHORT.length; si++) if (SHORT[si][1] === r && pa.closest(SHORT[si][0])) { r = SHORT[si][2]; break; }
       if (r) { t.nodeValue = t.nodeValue.match(/^\s*/)[0] + r.replace(/^\s+/, '') + t.nodeValue.match(/\s*$/)[0]; bd(pa); }
-      else if (REC && nk.length > 1) { var bl = pa.closest && pa.closest(BLK); REC.m[nk] = bl ? norm(btext(bl)).slice(0, 300) : 1; }
+      else if (REC && nk.length > 1) { var inb = false; for (var an2 = pa; an2; an2 = an2.parentElement) if (an2.__henRB) { inb = true; break; } if (!inb) REC.m[nk] = 1; }
       t.__hen = t.nodeValue; t.__henE = EP;
     });
     Array.prototype.forEach.call(root.querySelectorAll('[placeholder],[title],[alt],[aria-label],input[type=submit],input[type=button],option'), function (el) {
@@ -293,7 +303,7 @@
 
   /* ---------- loading: core + this page first, everything else in the background ---------- */
   function getJSON(f) {
-    return fetch(BASE + lang + '/' + f, { mode: 'cors', credentials: 'omit' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+    return fetch(BASE + lang + '/' + f, { mode: 'cors', credentials: 'same-origin' }) /* תואם ל-preload של הטוען (crossorigin=anonymous) – בלי הורדה כפולה */.then(function (r) { if (!r.ok) throw r.status; return r.json(); });
   }
   function domReady(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
   function load() {

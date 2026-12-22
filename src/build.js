@@ -11,6 +11,14 @@ const SHARED_MIN = 3;            // טקסט שמופיע ב-3 דפים או י�
 const fail = (m) => { console.error('BUILD FAILED: ' + m); process.exit(1); };
 
 const C = JSON.parse(fs.readFileSync(path.join(DIR, 'dict.json'), 'utf8'));
+/* תוספות למילון (add.json): אותו מבנה כמו המילון; גוברות על המילון הקיים */
+if (fs.existsSync(path.join(DIR, 'add.json'))) {
+  const A = JSON.parse(fs.readFileSync(path.join(DIR, 'add.json'), 'utf8'));
+  for (const sec in A) {
+    if (Array.isArray(A[sec])) C[sec] = (C[sec] || []).concat(A[sec]);
+    else { C[sec] = C[sec] || {}; Object.assign(C[sec], A[sec]); }
+  }
+}
 const PM = fs.existsSync(path.join(DIR, 'pagemap.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'pagemap.json'), 'utf8')) : null;
 
 /* ---- בדיקות תקינות המילון ---- */
