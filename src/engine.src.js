@@ -327,8 +327,9 @@
     var running = false;
     bt.addEventListener('click', function (ev) {
       ev.stopPropagation(); if (running) return; running = true;
+      try { window.scrollTo(0, 0); } catch (e) { }
       var L0 = lang, res = { v: CFG.v || '', url: location.pathname, ua: navigator.userAgent.slice(0, 90), langs: [] };
-      res.langs.push(collect()); /* המצב כפי שהוא – כולל תפריט/עגלה פתוחים */
+      res.langs.push(collect()); /* (בראש הדף) המצב כפי שהוא – כולל תפריט/עגלה פתוחים */
       var seq = ['en', 'ru', 'fr'].filter(function (l) { return l !== L0; }), i = 0;
       (function next() {
         if (i >= seq.length) { setLang(L0); return waitLang(L0).then(function () { return wait(500); }).then(function () { running = false; bt.textContent = '\uD83D\uDD0D \u05D1\u05D3\u05D9\u05E7\u05EA \u05DB\u05DC \u05D4\u05E9\u05E4\u05D5\u05EA'; show(JSON.stringify(res)); }); }
