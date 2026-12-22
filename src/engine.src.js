@@ -378,6 +378,7 @@
       'html[data-hen-lang] .imported-cat-header>a,html[data-hen-lang] .imported-sub-item>a{direction:ltr!important;unicode-bidi:normal!important;text-align:right!important}' + /* תפריט הנייד: ספארי מתעלם מהריווח שמימין (מקום לתמונה) בטקסט משמאל לימין */
       '@media(max-width:767px){html[data-hen-lang] .fixed_buy_now a.commit_to_real{width:150px!important;max-width:150px!important;min-width:0!important}}' + /* כפתור "הוספה לעגלה" צר יותר – כדי שהוואטסאפ לא ייכנס מתחתיו */
       'html[data-hen-lang] .custom-contact-bar>div{font-size:11.5px!important;line-height:14px!important;max-width:96px!important;white-space:normal!important}' + /* פס תחתון בנייד: "לכל שאלה" בשפות הזרות ארוך יותר – לא לדחוף את הוואטסאפ מתחת לכפתור */
+      'html[data-hen-lang] a[id^=jumpto]:not(:focus){top:-300px!important}' + /* קישור הנגישות "דלג לתוכן": בשפות הזרות הטקסט ארוך (3 שורות) וקצהו השחור בלט מעל הגלובוס; בפוקוס במקלדת – מוצג כרגיל */
       'html[data-hen-lang] .eapps-widget-toolbar{max-width:100%!important;overflow:hidden!important}' +
       '@media(min-width:768px){html[data-hen-lang] #main_cart tr.analytics4_add_remove td.upgrades{padding-bottom:24px!important}}' + /* עגלה: שורת תוספת ארוכה (Бесплатная доставка) יורדת לשורה – לא לעלות על המחיר */
       'html[data-hen-lang] a.payment_by_card_button{font-size:12.5px!important;line-height:14px!important;display:flex!important;align-items:center;justify-content:center;text-align:center}' + /* כפתור תשלום באשראי: 2 שורות במקום 3 חתוכות */
