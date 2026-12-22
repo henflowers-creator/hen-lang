@@ -73,10 +73,11 @@
       var r = RUL[j], g = k.match(r[0]); if (!g) continue;
       switch (r[1]) {
         case 'TOWN': if (D.towns[g[1]]) return r[2].replace(/\{([NLA]?)0\}/, function (x, kk) { return town(g[1], kk || 'N'); }); continue;
-        case 'TITLE': if (D.exact[g[1]]) return r[2].replace('{0}', D.exact[g[1]]); continue;
-        case 'LABEL': return r[2].replace('{0}', D.exact[g[1]] || g[1]);
+        case 'TITLE': if (D.exact[g[1]]) { hit(g[1]); return r[2].replace('{0}', D.exact[g[1]]); } continue;
+        case 'LABEL': if (D.exact[g[1]]) hit(g[1]); return r[2].replace('{0}', D.exact[g[1]] || g[1]);
         case 'TOWNMSG': return r[2].replace('{0}', D.towns[g[1]] ? town(g[1], 'A') : g[1]);
         case 'SIZE': return (D.exact['\u05D1\u05D7\u05E8 \u05D2\u05D5\u05D3\u05DC'] || 'Size') + ': ' + (D.sizes[g[1]] || g[1]);
+        case 'DAYNAME': return r[2].replace('{0}', D.days[g[1]] || g[1]);
         case 'DAY': return DAYF[g[1]].replace('{d}', D.days[g[2]] || g[2]) + (g[3] || '');
         default: return k.replace(r[0], r[1]);
       }
