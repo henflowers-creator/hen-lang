@@ -12,7 +12,7 @@
     if (/[?&]henlang=off/.test(s)) { L.removeItem('hen_lang_test'); L.removeItem('hen_lang'); }
     if (!LIVE && L.getItem('hen_lang_test') !== '1') return;
     /* גרסה: נשמרת בדפדפן ומתעדכנת ברקע מקובץ v.txt במאגר (לכל היותר פעם ב-10 דקות) – עדכון תרגום בלי לגעת בקונימבו */
-    var V = L.getItem('hen_v') || '88d2374', now = Date.now();
+    var V = L.getItem('hen_v') || '1caced1', now = Date.now();
     if (now - (+L.getItem('hen_v_t') || 0) > 600000 && window.fetch) {
       L.setItem('hen_v_t', '' + now);
       fetch('https://raw.githubusercontent.com/' + REPO + '/main/v.txt', { cache: 'no-store' })
