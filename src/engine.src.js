@@ -10,8 +10,11 @@
   if (!BASE) return;
 
   var NAMES = { he: '\u05E2\u05D1\u05E8\u05D9\u05EA', en: 'English', ru: '\u0420\u0443\u0441\u0441\u043A\u0438\u0439', fr: 'Fran\u00E7ais' };
-  var q = (Q.get('lang') || '').toLowerCase();
-  if (NAMES[q]) ls('hen_lang', q);
+  /* שפה מהכתובת: רק בקישורים שלנו (אותיות קטנות: ?lang=en|ru|fr|he). חזרה מחברת האשראי מגיעה עם lang=EN/HE – לא בחירה של הגולש, מתעלמים */
+  var q = Q.get('lang') || '', payRet = /^\/success/.test(location.pathname) || Q.has('uniqueID') || Q.has('txId') || Q.has('cgUid');
+  if (!payRet && /^(en|ru|fr|he)$/.test(q)) { ls('hen_lang', q); ls('hen_lang_src', 'u'); }
+  /* תיקון חד-פעמי (25/12/2026): שפה זרה שנשמרה בלי בחירה אמיתית (באג החזרה מהתשלום 22-25/12) – חוזרים לעברית */
+  if (!ls('hen_fix1')) { var l0 = ls('hen_lang'); if (l0 && l0 !== 'he' && ls('hen_lang_src') !== 'u') ls('hen_lang', null); ls('hen_fix1', '1'); }
   var lang = ls('hen_lang') || 'he'; if (!NAMES[lang]) lang = 'he';
   var LI = { en: 0, ru: 1, fr: 2 }[lang];
   var HE = /[\u0590-\u05FF]/;
@@ -267,7 +270,7 @@
     if (MENU) Array.prototype.forEach.call(MENU.children, function (a) { a.className = a.getAttribute('lang') === lang ? 'on' : ''; });
   }
   function setLang(l) {
-    if (!NAMES[l]) return; ls('hen_lang', l);
+    if (!NAMES[l]) return; ls('hen_lang', l); ls('hen_lang_src', 'u');
     try { var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(history.state, '', u.toString()); } } catch (e) { }
     if (l === lang) return;
     if (!window.fetch || !window.Promise) { location.reload(); return; }
